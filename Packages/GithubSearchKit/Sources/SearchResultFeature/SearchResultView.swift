@@ -3,6 +3,8 @@ import Domain
 import SwiftUI
 
 public struct SearchResultView: View {
+  private static let nextPageSkeletonRowCount = 3
+
   @State private var presenter: SearchResultPresenter
 
   public init(presenter: @autoclosure () -> SearchResultPresenter) {
@@ -37,16 +39,13 @@ public struct SearchResultView: View {
             }
             .task { await presenter.loadNextPageIfNeeded(currentRepo: repo) }
           }
+          if presenter.isLoadingNextPage {
+            RepoSkeletonRows(count: Self.nextPageSkeletonRowCount, accessibilityLabel: "다음 결과를 불러오는 중")
+          }
         } header: {
           Text(totalCountText)
             .font(.footnote)
             .foregroundStyle(DesignTokens.Color.muted)
-        } footer: {
-          if presenter.isLoadingNextPage {
-            ProgressView()
-              .frame(maxWidth: .infinity)
-              .padding(.vertical, DesignTokens.Spacing.medium)
-          }
         }
       }
       .listStyle(.plain)
