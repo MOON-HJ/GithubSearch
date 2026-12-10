@@ -56,7 +56,7 @@ flowchart TD
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. 기능 모듈과 Data는 UseCase 구현(`DomainImpl`)을 import하지 않고, 앱 타깃만 `DomainImpl`을 import함. `Domain`과 `DomainImpl`은 SwiftUI, URLSession, UserDefaults를 import하지 않음
 - 조립: 앱 타깃의 `AppContainer`가 Data 구현체로 UseCase 구현(`DomainImpl`)을 만들고, Presenter와 화면을 만들어 넘김. 테스트는 같은 생성자에 가짜를 넣음
-- 화면 사이 이동: `SearchFeature`는 `SearchResultFeature`를 import하지 않음. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
+- 화면 사이 이동: 검색 화면과 결과 화면은 같은 모듈(`SearchFeature`, #24)에 있지만 결과 화면은 지금도 클로저로 연결함. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
 
 ## 모듈 구성
 
