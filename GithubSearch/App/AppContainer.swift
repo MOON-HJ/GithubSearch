@@ -1,7 +1,6 @@
 import Data
 import DomainImpl
 import SearchFeature
-import SearchResultFeature
 import SwiftUI
 
 @MainActor

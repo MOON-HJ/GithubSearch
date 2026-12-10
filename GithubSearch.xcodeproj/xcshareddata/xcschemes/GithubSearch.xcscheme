@@ -62,20 +62,6 @@
                ReferencedContainer = "container:Packages/GithubSearchKit">
             </BuildableReference>
          </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "NO"
-            buildForProfiling = "NO"
-            buildForArchiving = "NO"
-            buildForAnalyzing = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "SearchResultFeatureTests"
-               BuildableName = "SearchResultFeatureTests"
-               BlueprintName = "SearchResultFeatureTests"
-               ReferencedContainer = "container:Packages/GithubSearchKit">
-            </BuildableReference>
-         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -121,16 +107,6 @@
                BlueprintIdentifier = "SearchFeatureTests"
                BuildableName = "SearchFeatureTests"
                BlueprintName = "SearchFeatureTests"
-               ReferencedContainer = "container:Packages/GithubSearchKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "SearchResultFeatureTests"
-               BuildableName = "SearchResultFeatureTests"
-               BlueprintName = "SearchResultFeatureTests"
                ReferencedContainer = "container:Packages/GithubSearchKit">
             </BuildableReference>
          </TestableReference>

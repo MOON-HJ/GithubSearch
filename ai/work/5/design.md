@@ -16,8 +16,6 @@ flowchart TD
   subgraph Kit[Packages/GithubSearchKit]
     subgraph SearchFeature
       SearchView --> SearchPresenter
-    end
-    subgraph SearchResultFeature
       SearchResultView --> SearchResultPresenter
       SearchResultView --> RepoWebView
       SearchResultView --> RepoThumbnail
@@ -56,7 +54,7 @@ flowchart TD
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. 기능 모듈과 Data는 UseCase 구현(`DomainImpl`)을 import하지 않고, 앱 타깃만 `DomainImpl`을 import함. `Domain`과 `DomainImpl`은 SwiftUI, URLSession, UserDefaults를 import하지 않음
 - 조립: 앱 타깃의 `AppContainer`가 Data 구현체로 UseCase 구현(`DomainImpl`)을 만들고, Presenter와 화면을 만들어 넘김. 테스트는 같은 생성자에 가짜를 넣음
-- 화면 사이 이동: `SearchFeature`는 `SearchResultFeature`를 import하지 않음. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
+- 화면 사이 이동: 검색 화면과 결과 화면은 같은 모듈(`SearchFeature`, #24)에 있지만 결과 화면은 지금도 클로저로 연결함. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
 
 ## 모듈 구성
 
@@ -66,9 +64,8 @@ flowchart TD
 | 2 | `DomainImpl` | UseCase 구현(`DefaultRecentSearchUseCase`, `DefaultSearchReposUseCase`) | `Domain` | `DomainTests` |
 | 3 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
 | 4 | `DesignSystem` | `DesignTokens` | 없음(SwiftUI) | 없음(상수만 있음) |
-| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
-| 6 | `SearchResultFeature` | `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchResultFeatureTests` |
-| 7 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 6개 모두 | `GithubSearchTests`(조립 스모크) |
+| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
+| 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
 - `Data` 모듈 이름은 `Foundation.Data`와 겹치지만 유지함(2026-12-10 사람 결정). 코드에서 `Data.<타입>`처럼 모듈 이름으로 한정하지 않음
@@ -132,11 +129,11 @@ stateDiagram-v2
 | 7 | Data | `UserDefaultsRecentSearchRepository` | 구현 | `RecentSearch` 배열을 JSON으로 UserDefaults에 저장 | 앱 재시작 후 유지(S7) | S7 |
 | 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로 변환 | 실제 API 연결 | R2, R3, R6 |
 | 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 최근 검색어 목록, 자동완성 목록, 화면 경로. 검색 실행(공백 무시, 최근 검색어 기록, 결과 경로 추가), 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
-| 10 | SearchResultFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
+| 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView` | SwiftUI View | `NavigationStack`, 입력란(`.searchable`), 최근 검색어·자동완성 목록, 전체 삭제 | 검색 화면 | S1, S5, S6, S8, X1, X2 |
-| 12 | SearchResultFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
-| 13 | SearchResultFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
-| 14 | SearchResultFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
+| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
+| 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
+| 14 | SearchFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
 
@@ -220,6 +217,7 @@ stateDiagram-v2
 - 영향: 모듈 구성 표와 하네스 영향 절 추가, 구성 요소 표의 계층 열을 모듈 열로 바꿈
 - 기능 모듈 분리 재확인(2026-12-10): 과제 규모에서는 분리 비용이 더 클 수 있으나, 단기 구현 효율보다 책임 분리와 의존성 경계를 우선함. `SearchFeature`와 `SearchResultFeature`를 별도 모듈로 두어 컴파일 수준 의존성 제어, 독립 테스트 환경, 확장성을 확보하고, 모듈 간 연결은 Composition Root(`AppContainer`)가 맡음
   - 받아들인 한계: 화면 이동을 클로저로 간접 연결, 조립 대상 타입의 `public` 노출, 모듈마다 target·scheme 등록 비용
+- 기능 모듈 통합(2026-12-10, #24): 결과 화면에도 검색바와 재검색이 들어가 두 화면이 검색 흐름 하나를 이루므로 `SearchResultFeature`를 `SearchFeature`로 합침(사람 결정, #25 Q1). 위 "기능 모듈 분리 재확인" 결정을 대체함. 결과 화면 생성 클로저 연결은 동작 변경을 피하려고 그대로 둠
 
 ### D7. UseCase 인터페이스와 구현의 모듈 위치
 - A안: 한 모듈(`Domain`)에 두고 "기능 모듈은 구현체를 참조하지 않음" 규칙으로 지킴
