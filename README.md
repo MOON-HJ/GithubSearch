@@ -31,15 +31,17 @@ flowchart TD
   App[GithubSearch 앱 타깃<br/>AppContainer 조립] --> SearchFeature
   App --> SearchResultFeature
   App --> Data
+  App --> DomainImpl
+  DomainImpl[DomainImpl<br/>UseCase 구현] --> Domain
   SearchFeature[SearchFeature<br/>검색 화면] --> Domain
   SearchFeature --> DesignSystem
-  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, WebView] --> Domain
+  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, 썸네일, WebView] --> Domain
   SearchResultFeature --> DesignSystem
-  Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase, Repository protocol]
-  DesignSystem[DesignSystem<br/>디자인 토큰, 썸네일]
+  Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase·Repository protocol]
+  DesignSystem[DesignSystem<br/>디자인 토큰]
 ```
 
-- 의존 방향: 기능 모듈 → Domain ← Data. Domain은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
+- 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
 - 기능 모듈끼리는 서로 import하지 않고, 화면 사이 연결은 `AppContainer`가 맡음
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
@@ -52,7 +54,8 @@ flowchart TD
 | 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
 | 4 | 썸네일 | `AsyncImage`, `RepoThumbnail` View로 분리 | 나중에 로더·캐시를 바꿔도 행 코드는 그대로 |
 | 5 | 결과 표시 | 별도 화면으로 push | 화면별 상태 관리와 테스트 분리 |
-| 6 | 모듈화 | 로컬 패키지 하나에 target 5개 | 의존 경계를 컴파일러가 강제 |
+| 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
+| 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
 
 결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
 

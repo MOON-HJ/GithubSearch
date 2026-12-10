@@ -1,10 +1,10 @@
 # 설계: GitHub 저장소 검색 앱 (#5)
 
-- 근거: `requirements.md`(수용 기준 S1~S10, R1~R6, X1~X4), `questions.md`(Q1~Q5 모두 A안)
+- 근거: `requirements.md`(수용 기준 S1~S10, R1~R6, X1~X4), `questions.md`(Q1~Q5 모두 A안, Q6 B안)
 - 규모: 화면 3개(검색 화면, 검색 결과 화면, WebView), 수용 기준 20개
 - 구조: Clean Architecture. Repository, UseCase, Presenter 계층을 두고 계층 사이는 protocol과 생성자 주입으로 연결함(D1)
 - 화면: 검색 화면(입력, 최근 검색어, 자동완성)과 검색 결과 화면(결과 목록, 다음 페이지)을 나누고 결과는 push로 엶(D5)
-- 모듈: 로컬 Swift Package 하나(`Packages/GithubSearchKit`)에 계층·기능별 target 5개를 두고, 앱 타깃은 조립만 함(D6)
+- 모듈: 로컬 Swift Package 하나(`Packages/GithubSearchKit`)에 계층·기능별 target 6개를 두고, 앱 타깃은 조립만 함(D6). Domain은 인터페이스(`Domain`)와 UseCase 구현(`DomainImpl`)으로 나눔(D7)
 
 ## 구조도
 
@@ -20,14 +20,20 @@ flowchart TD
     subgraph SearchResultFeature
       SearchResultView --> SearchResultPresenter
       SearchResultView --> RepoWebView
+      SearchResultView --> RepoThumbnail
     end
     subgraph DesignSystem
-      RepoThumbnail
       DesignTokens
     end
     subgraph Domain
-      RecentSearchUseCase -->|protocol| RecentSearchRepository
-      SearchReposUseCase -->|protocol| RepoSearchRepository
+      RecentSearchUseCase
+      SearchReposUseCase
+      RecentSearchRepository
+      RepoSearchRepository
+    end
+    subgraph DomainImpl
+      DefaultRecentSearchUseCase
+      DefaultSearchReposUseCase
     end
     subgraph Data
       UserDefaultsRecentSearchRepository
@@ -36,27 +42,33 @@ flowchart TD
   end
   SearchPresenter -->|protocol| RecentSearchUseCase
   SearchResultPresenter -->|protocol| SearchReposUseCase
-  SearchResultView --> RepoThumbnail
+  DefaultRecentSearchUseCase -.구현.-> RecentSearchUseCase
+  DefaultSearchReposUseCase -.구현.-> SearchReposUseCase
+  DefaultRecentSearchUseCase -->|protocol| RecentSearchRepository
+  DefaultSearchReposUseCase -->|protocol| RepoSearchRepository
   UserDefaultsRecentSearchRepository -.구현.-> RecentSearchRepository
   GitHubRepoSearchRepository -.구현.-> RepoSearchRepository
   AppContainer -.조립.-> SearchView
   AppContainer -.조립.-> SearchResultView
+  AppContainer -.조립.-> DefaultRecentSearchUseCase
+  AppContainer -.조립.-> DefaultSearchReposUseCase
 ```
 
-- 의존 방향: Presentation(기능 모듈) → Domain ← Data. Domain은 SwiftUI, URLSession, UserDefaults를 import하지 않음
-- 조립: 앱 타깃의 `AppContainer`가 Data 구현체로 UseCase를 만들고, Presenter와 화면을 만들어 넘김. 테스트는 같은 생성자에 가짜를 넣음
+- 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. 기능 모듈과 Data는 UseCase 구현(`DomainImpl`)을 import하지 않고, 앱 타깃만 `DomainImpl`을 import함. `Domain`과 `DomainImpl`은 SwiftUI, URLSession, UserDefaults를 import하지 않음
+- 조립: 앱 타깃의 `AppContainer`가 Data 구현체로 UseCase 구현(`DomainImpl`)을 만들고, Presenter와 화면을 만들어 넘김. 테스트는 같은 생성자에 가짜를 넣음
 - 화면 사이 이동: `SearchFeature`는 `SearchResultFeature`를 import하지 않음. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
 
 ## 모듈 구성
 
 | # | 모듈(target) | 담는 것 | 의존 | 테스트 target |
 |---|---|---|---|---|
-| 1 | `Domain` | Entity, UseCase protocol과 구현, Repository protocol, `RepoSearchError` | 없음 | `DomainTests` |
-| 2 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
-| 3 | `DesignSystem` | `DesignTokens`, `RepoThumbnail` | 없음(SwiftUI) | 없음(View만 있음) |
-| 4 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
-| 5 | `SearchResultFeature` | `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchResultFeatureTests` |
-| 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
+| 1 | `Domain` | Entity, UseCase protocol, Repository protocol, `RepoSearchError` | 없음 | 없음(로직 없음) |
+| 2 | `DomainImpl` | UseCase 구현(`DefaultRecentSearchUseCase`, `DefaultSearchReposUseCase`) | `Domain` | `DomainTests` |
+| 3 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
+| 4 | `DesignSystem` | `DesignTokens` | 없음(SwiftUI) | 없음(상수만 있음) |
+| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
+| 6 | `SearchResultFeature` | `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchResultFeatureTests` |
+| 7 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 6개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
 - `Data` 모듈 이름은 `Foundation.Data`와 겹치지만 유지함(2026-12-10 사람 결정). 코드에서 `Data.<타입>`처럼 모듈 이름으로 한정하지 않음
@@ -74,7 +86,7 @@ flowchart TD
 
 | # | 계층 | 담는 것 | 하지 않는 것 |
 |---|---|---|---|
-| 1 | Domain | Entity, UseCase(업무 규칙), Repository protocol | 화면 상태, 저장 방식, 네트워크 |
+| 1 | Domain(`Domain`, `DomainImpl`) | Entity, UseCase(업무 규칙), Repository protocol | 화면 상태, 저장 방식, 네트워크 |
 | 2 | Data | Repository 구현, API 응답 DTO와 Entity 변환, 상태 코드 해석 | 업무 규칙(중복 제거, 페이지 판정) |
 | 3 | Presentation | Presenter(UseCase 결과를 화면 상태로 바꿈), View, 화면 이동, 디자인 토큰 | 업무 규칙, 저장·네트워크 직접 호출 |
 
@@ -115,15 +127,15 @@ stateDiagram-v2
 | 2 | Domain | `GitHubRepo`, `RepoSearchPage` | Entity struct | 저장소(이름, 소유자 login, 썸네일 URL, 웹 URL)와 한 페이지 결과(전체 개수, 항목) | 화면과 UseCase가 API 형식에 묶이지 않게 함 | R2, R3, R4 |
 | 3 | Domain | `RecentSearchRepository` | protocol | 최근 검색어 목록 읽기와 쓰기 | 저장 방식(UserDefaults)을 Domain에서 떼고, 테스트에서 메모리 구현으로 바꿈 | S5~S7 |
 | 4 | Domain | `RepoSearchRepository` | protocol | 검색어와 페이지로 `RepoSearchPage`를 돌려줌, 실패 시 `RepoSearchError`(요청 제한, 네트워크, 응답 해석) | 네트워크 없이 UseCase를 테스트 | R1~R6, X3 |
-| 5 | Domain | `RecentSearchUseCase` | protocol + 구현 | 기록(앞뒤 공백 제거, 대소문자 무시 중복 제거, 맨 위, 최대 10개), 개별·전체 삭제, 최신순 목록, 접두어 제안 | 최근 검색어 규칙(Q2, S2~S6)을 한곳에서 테스트 | S2~S6, S8, S10, X1 |
-| 6 | Domain | `SearchReposUseCase` | protocol + 구현 | 첫 페이지 검색, 다음 페이지 요청, 다음 페이지 유무 판정(불러온 개수와 `min(전체 개수, 1000)` 비교), 마지막 페이지 뒤 요청 차단 | 페이지 규칙(X3)을 화면과 떼어 테스트 | R1, R2, X3 |
+| 5 | Domain, DomainImpl | `RecentSearchUseCase` | protocol(`Domain`) + 구현(`DomainImpl`) | 기록(앞뒤 공백 제거, 대소문자 무시 중복 제거, 맨 위, 최대 10개), 개별·전체 삭제, 최신순 목록, 접두어 제안 | 최근 검색어 규칙(Q2, S2~S6)을 한곳에서 테스트 | S2~S6, S8, S10, X1 |
+| 6 | Domain, DomainImpl | `SearchReposUseCase` | protocol(`Domain`) + 구현(`DomainImpl`) | 첫 페이지 검색, 다음 페이지 요청, 다음 페이지 유무 판정(불러온 개수와 `min(전체 개수, 1000)` 비교), 마지막 페이지 뒤 요청 차단 | 페이지 규칙(X3)을 화면과 떼어 테스트 | R1, R2, X3 |
 | 7 | Data | `UserDefaultsRecentSearchRepository` | 구현 | `RecentSearch` 배열을 JSON으로 UserDefaults에 저장 | 앱 재시작 후 유지(S7) | S7 |
 | 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로 변환 | 실제 API 연결 | R2, R3, R6 |
 | 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 최근 검색어 목록, 자동완성 목록, 화면 경로. 검색 실행(공백 무시, 최근 검색어 기록, 결과 경로 추가), 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
 | 10 | SearchResultFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView` | SwiftUI View | `NavigationStack`, 입력란(`.searchable`), 최근 검색어·자동완성 목록, 전체 삭제 | 검색 화면 | S1, S5, S6, S8, X1, X2 |
 | 12 | SearchResultFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
-| 13 | DesignSystem | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
+| 13 | SearchResultFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
 | 14 | SearchResultFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
@@ -184,7 +196,7 @@ stateDiagram-v2
 - C안: Kingfisher 등 외부 라이브러리
   - 이점: 캐시와 다운샘플링 완성도가 높음 / 한계점: 외부 의존성이 생기고 직접 구현 역량이 덜 드러남
 - 사람의 선택: A - 초기 구현 복잡도를 최소화하되, 추후 커스텀 이미지 로더 및 캐시 정책을 적용할 수 있도록 이미지 로딩 구현을 분리하고 확장성을 고려할 것
-- 영향: 썸네일 표시를 `RepoThumbnail` View 하나로 분리함(구성 요소 13번)
+- 영향: 썸네일 표시를 `RepoThumbnail` View 하나로 분리함(구성 요소 13번). 공통 디자인 요소가 아니라 결과 화면 전용 View라 `DesignSystem`이 아닌 `SearchResultFeature`에 둠(2026-12-10 사람 결정)
 
 ### D5. 결과 표시 위치
 - A안: 검색 화면 하나 안에서 상태로 전환(예시 화면과 같음) **(추천)**
@@ -209,13 +221,23 @@ stateDiagram-v2
 - 기능 모듈 분리 재확인(2026-12-10): 과제 규모에서는 분리 비용이 더 클 수 있으나, 단기 구현 효율보다 책임 분리와 의존성 경계를 우선함. `SearchFeature`와 `SearchResultFeature`를 별도 모듈로 두어 컴파일 수준 의존성 제어, 독립 테스트 환경, 확장성을 확보하고, 모듈 간 연결은 Composition Root(`AppContainer`)가 맡음
   - 받아들인 한계: 화면 이동을 클로저로 간접 연결, 조립 대상 타입의 `public` 노출, 모듈마다 target·scheme 등록 비용
 
+### D7. UseCase 인터페이스와 구현의 모듈 위치
+- A안: 한 모듈(`Domain`)에 두고 "기능 모듈은 구현체를 참조하지 않음" 규칙으로 지킴
+  - 이점: 모듈 수 최소 / 한계점: DIP를 컴파일러가 강제하지 못하고, 구현 변경이 의존 모듈 재빌드로 이어질 수 있음
+- B안: `Domain`(Entity, protocol, 오류)와 `DomainImpl`(UseCase 구현)으로 분리
+  - 이점: 기능 모듈과 Data가 구현체를 import할 수 없어 DIP가 컴파일 수준에서 지켜지고, 구현 변경이 그 모듈들에 닿지 않음 / 한계점: target 1개와 앱 product 의존 1개 추가
+- C안: UseCase마다 인터페이스·구현 모듈 쌍
+  - 이점: 변경 영향이 가장 좁음 / 한계점: 모듈 4개 이상, 과제 규모에 과함
+- 사람의 선택: B안(Q6, 2026-12-10)
+- 영향: 모듈 6개. 인터페이스 모듈이 `Domain`, 구현 모듈이 `DomainImpl`(이름은 2026-12-10 사람 결정). 테스트 target과 scheme 등록은 그대로이고(`DomainTests`가 `DomainImpl`을 테스트), 앱 타깃 product 의존에 `DomainImpl`을 더함. #7에서 함께 반영
+
 ## 규모 점검
 
-- 구성 요소 16개(화면 3개, Presenter 2개, UseCase 2개, Repository 2개와 구현 2개, Entity, 공통 View·토큰, 조립), 모듈 5개 + 앱 타깃
+- 구성 요소 16개(화면 3개, Presenter 2개, UseCase 2개, Repository 2개와 구현 2개, Entity, 공통 View·토큰, 조립), 모듈 6개 + 앱 타깃
 - protocol 4개(Repository 2개, UseCase 2개)는 모두 테스트 대체 지점(표 1, 3, 4, 5번)임
 - UseCase 2개는 각자 규칙을 가짐(최근 검색어 규칙, 페이지 판정). 넘기기만 하는 UseCase는 없음
 - 수용 기준마다 담당 구성 요소가 있음(구성 요소 표 마지막 열)
-- 하네스 원칙("위임만 하는 계층은 만들지 않음")과의 관계: 계층, 화면, 모듈 수는 사람 결정(D1, D5, D6)으로 정했고, 원칙은 UseCase마다 규칙을 두는 방식으로 지킴
+- 하네스 원칙("위임만 하는 계층은 만들지 않음")과의 관계: 계층, 화면, 모듈 수는 사람 결정(D1, D5, D6, D7)으로 정했고, 원칙은 UseCase마다 규칙을 두는 방식으로 지킴
 
 ## 참고 사실
 
