@@ -14,10 +14,11 @@ public final class GitHubRepoSearchRepository: RepoSearchRepository {
   }
 
   public func search(_ keyword: String, page: Int) async throws(RepoSearchError) -> RepoSearchPage {
+    let request = try makeRequest(keyword: keyword, page: page)
     let data: Data
     let response: URLResponse
     do {
-      (data, response) = try await session.data(for: makeRequest(keyword: keyword, page: page))
+      (data, response) = try await session.data(for: request)
     } catch is CancellationError {
       throw .cancelled
     } catch let error as URLError where error.code == .cancelled {
@@ -39,9 +40,12 @@ public final class GitHubRepoSearchRepository: RepoSearchRepository {
     }
   }
 
-  private func makeRequest(keyword: String, page: Int) -> URLRequest {
-    let query = keyword.addingPercentEncoding(withAllowedCharacters: Self.queryValueAllowed) ?? ""
-    var request = URLRequest(url: URL(string: "\(Self.endpoint)?q=\(query)&page=\(page)")!)
+  private func makeRequest(keyword: String, page: Int) throws(RepoSearchError) -> URLRequest {
+    guard
+      let query = keyword.addingPercentEncoding(withAllowedCharacters: Self.queryValueAllowed),
+      let url = URL(string: "\(Self.endpoint)?q=\(query)&page=\(page)")
+    else { throw .network }
+    var request = URLRequest(url: url)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     return request
   }
