@@ -39,15 +39,9 @@ public struct SearchView<ResultView: View>: View {
       }
     }
     .tint(DesignTokens.Color.primary)
-    .overlay {
-      if presenter.isDeleteAllConfirmationPresented {
-        ConfirmDialog(
-          message: "최근 검색어를 모두 삭제할까요?",
-          confirmTitle: "삭제",
-          onCancel: { presenter.cancelDeleteAll() },
-          onConfirm: { presenter.confirmDeleteAll() }
-        )
-      }
+    .alert("최근 검색어를 모두 삭제할까요?", isPresented: $presenter.isDeleteAllConfirmationPresented) {
+      Button("취소", role: .cancel) { presenter.cancelDeleteAll() }
+      Button("삭제", role: .destructive) { presenter.confirmDeleteAll() }
     }
   }
 
