@@ -20,7 +20,10 @@ open GithubSearch.xcodeproj
 
 ## 4. 구현 기능
 
-작성 예정: 첫 기능 이슈 PR
+| # | 기능 | 상태 |
+|---|---|---|
+| 1 | 최근 검색어 규칙: 앞뒤 공백 제거, 대소문자 무시 중복 제거(표시는 마지막 입력 형태), 최신순, 최대 10개, 개별·전체 삭제, 공백 검색어 무시 | 규칙·저장 완료(#7), 화면은 #8 |
+| 2 | 최근 검색어 기기 저장(UserDefaults, 앱 재시작 후 유지) | 저장 완료(#7), 화면은 #8 |
 
 ## 5. 아키텍처
 
@@ -68,7 +71,9 @@ scripts/verify.sh
 빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
 
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
-- 현재는 모듈별 스모크 테스트만 있음. 기능 테스트는 기능 이슈 PR에서 추가
+- `DomainTests`: 최근 검색어 규칙(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트
+- `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인)
+- 기능 모듈 번들은 아직 스모크 테스트만 있음
 
 ## 8. AI 활용 개발
 
