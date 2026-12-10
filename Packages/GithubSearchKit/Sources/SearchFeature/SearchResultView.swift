@@ -2,20 +2,13 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-public struct SearchResultView: View {
+struct SearchResultView: View {
   private static let nextPageSkeletonRowCount = 3
 
-  @State private var presenter: SearchResultPresenter
+  @Bindable var presenter: SearchResultPresenter
 
-  public init(presenter: @autoclosure () -> SearchResultPresenter) {
-    _presenter = State(wrappedValue: presenter())
-  }
-
-  public var body: some View {
+  var body: some View {
     content
-      .navigationTitle(presenter.keyword)
-      .navigationBarTitleDisplayMode(.inline)
-      .task { await presenter.load() }
       .navigationDestination(item: $presenter.selectedRepo) { repo in
         RepoWebPage(url: repo.htmlURL)
           .navigationTitle(repo.name)

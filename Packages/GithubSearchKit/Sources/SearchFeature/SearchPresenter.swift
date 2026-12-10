@@ -8,7 +8,9 @@ public final class SearchPresenter {
   var query = "" {
     didSet { reloadSuggestions() }
   }
-  var path: [SearchRoute] = []
+  var isFocused = false
+  let results: SearchResultPresenter
+  private var searchedKeyword: String?
   private(set) var recentSearches: [RecentSearch] = []
   private(set) var suggestions: [RecentSearch] = []
   var isDeleteAllConfirmationPresented = false
@@ -16,37 +18,50 @@ public final class SearchPresenter {
   private let recentSearchUseCase: any RecentSearchUseCase
   private let dateFormatter: DateFormatter
 
-  public init(recentSearchUseCase: any RecentSearchUseCase, timeZone: TimeZone = .current) {
+  public init(
+    recentSearchUseCase: any RecentSearchUseCase,
+    searchReposUseCase: any SearchReposUseCase,
+    timeZone: TimeZone = .current
+  ) {
     self.recentSearchUseCase = recentSearchUseCase
+    results = SearchResultPresenter(searchReposUseCase: searchReposUseCase)
     dateFormatter = DateFormatter()
     dateFormatter.locale = Locale(identifier: "en_US_POSIX")
     dateFormatter.timeZone = timeZone
     dateFormatter.dateFormat = "MM. dd."
-    reload()
+    refresh()
   }
 
-  var isShowingSuggestions: Bool {
-    !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  var content: SearchContent {
+    if isFocused {
+      if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .recentSearches }
+      if !suggestions.isEmpty { return .suggestions }
+    }
+    return searchedKeyword == nil ? .recentSearches : .results
   }
 
   func dateText(for search: RecentSearch) -> String {
     dateFormatter.string(from: search.searchedAt)
   }
 
-  func search() {
+  func search() async {
     let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !keyword.isEmpty else { return }
-    open(keyword)
+    await open(keyword)
   }
 
-  func select(_ search: RecentSearch) {
-    query = search.keyword
-    open(search.keyword)
+  func select(_ search: RecentSearch) async {
+    await open(search.keyword)
+  }
+
+  func cancel() {
+    isFocused = false
+    query = searchedKeyword ?? ""
   }
 
   func delete(_ search: RecentSearch) {
     recentSearchUseCase.delete(search)
-    reload()
+    refresh()
   }
 
   func requestDeleteAll() {
@@ -60,16 +75,19 @@ public final class SearchPresenter {
   func confirmDeleteAll() {
     isDeleteAllConfirmationPresented = false
     recentSearchUseCase.deleteAll()
-    reload()
+    refresh()
   }
 
-  private func open(_ keyword: String) {
+  private func open(_ keyword: String) async {
     recentSearchUseCase.record(keyword)
-    reload()
-    path.append(.results(keyword))
+    refresh()
+    query = keyword
+    isFocused = false
+    searchedKeyword = keyword
+    await results.search(keyword)
   }
 
-  private func reload() {
+  private func refresh() {
     recentSearches = recentSearchUseCase.recentSearches()
     reloadSuggestions()
   }

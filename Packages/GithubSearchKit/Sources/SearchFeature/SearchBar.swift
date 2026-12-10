@@ -3,13 +3,23 @@ import SwiftUI
 
 struct SearchBar: View {
   @Binding private var text: String
+  @Binding private var isFocused: Bool
   private let prompt: String
   private let onSubmit: () -> Void
-  @FocusState private var isFocused: Bool
+  private let onCancel: () -> Void
+  @FocusState private var isFieldFocused: Bool
 
-  init(text: Binding<String>, prompt: String, onSubmit: @escaping () -> Void) {
+  init(
+    text: Binding<String>,
+    isFocused: Binding<Bool>,
+    prompt: String,
+    onCancel: @escaping () -> Void,
+    onSubmit: @escaping () -> Void
+  ) {
     _text = text
+    _isFocused = isFocused
     self.prompt = prompt
+    self.onCancel = onCancel
     self.onSubmit = onSubmit
   }
 
@@ -19,7 +29,7 @@ struct SearchBar: View {
         Image(systemName: "magnifyingglass")
           .foregroundStyle(DesignTokens.Color.muted)
         TextField(prompt, text: $text)
-          .focused($isFocused)
+          .focused($isFieldFocused)
           .submitLabel(.search)
           .autocorrectionDisabled()
           .textInputAutocapitalization(.never)
@@ -27,7 +37,7 @@ struct SearchBar: View {
         if !text.isEmpty {
           Button {
             text = ""
-            isFocused = true
+            isFieldFocused = true
           } label: {
             Image(systemName: "xmark.circle.fill")
               .foregroundStyle(DesignTokens.Color.muted)
@@ -40,15 +50,14 @@ struct SearchBar: View {
       .padding(.vertical, DesignTokens.Spacing.small)
       .background(DesignTokens.Color.surface, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.medium))
 
-      if isFocused {
-        Button("취소") {
-          text = ""
-          isFocused = false
-        }
+      if isFieldFocused {
+        Button("취소", action: onCancel)
         .foregroundStyle(DesignTokens.Color.primary)
         .buttonStyle(.plain)
       }
     }
-    .animation(.default, value: isFocused)
+    .animation(.default, value: isFieldFocused)
+    .onChange(of: isFieldFocused) { _, focused in isFocused = focused }
+    .onChange(of: isFocused) { _, focused in isFieldFocused = focused }
   }
 }

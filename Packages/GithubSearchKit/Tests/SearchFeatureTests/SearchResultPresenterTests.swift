@@ -22,58 +22,52 @@ struct SearchResultPresenterTests {
 
   @Test func startsLoadingThenShowsReposWithFormattedCount() async {
     let useCase = FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 266714, repos: [swift])))
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
     #expect(sut.state == .loading)
 
-    await sut.load()
+    await sut.search("swift")
 
     #expect(sut.state == .loaded(totalCountText: "266,714개 저장소", repos: [swift]))
     #expect(useCase.keywords == ["swift"])
   }
 
   @Test func countWithoutReposShowsEmpty() async {
-    let sut = SearchResultPresenter(
-      keyword: "swift",
-      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 5, repos: [])))
-    )
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 5, repos: []))))
 
-    await sut.load()
+    await sut.search("swift")
 
     #expect(sut.state == .empty)
   }
 
   @Test func zeroResultsShowsEmpty() async {
-    let sut = SearchResultPresenter(
-      keyword: "zzzz",
-      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 0, repos: [])))
-    )
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 0, repos: []))))
 
-    await sut.load()
+    await sut.search("zzzz")
 
     #expect(sut.state == .empty)
   }
 
   @Test func rateLimitShowsRateLimitFailure() async {
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: FakeSearchReposUseCase(.failure(.rateLimited)))
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.failure(.rateLimited)))
 
-    await sut.load()
+    await sut.search("swift")
 
     #expect(sut.state == .failed(.rateLimited))
   }
 
   @Test(arguments: [RepoSearchError.network, .decoding])
   func otherFailureShowsGeneralFailure(error: RepoSearchError) async {
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: FakeSearchReposUseCase(.failure(error)))
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.failure(error)))
 
-    await sut.load()
+    await sut.search("swift")
 
     #expect(sut.state == .failed(.general))
   }
 
   @Test func cancellationKeepsLoading() async {
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: FakeSearchReposUseCase(.failure(.cancelled)))
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.failure(.cancelled)))
 
-    await sut.load()
+    await sut.search("swift")
 
     #expect(sut.state == .loading)
   }
@@ -83,8 +77,8 @@ struct SearchResultPresenterTests {
       .failure(.network),
       .success(RepoSearchResult(totalCount: 1, repos: [swift]))
     )
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.retry()
 
@@ -92,49 +86,8 @@ struct SearchResultPresenterTests {
     #expect(useCase.keywords == ["swift", "swift"])
   }
 
-  @Test func loadAfterLoadedDoesNotRequestAgain() async {
-    let useCase = FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift])))
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
-
-    await sut.load()
-
-    #expect(useCase.keywords == ["swift"])
-  }
-
-  @Test func loadAfterCancellationRequestsAgain() async {
-    let useCase = FakeSearchReposUseCase(
-      .failure(.cancelled),
-      .success(RepoSearchResult(totalCount: 1, repos: [swift]))
-    )
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
-
-    await sut.load()
-
-    #expect(sut.state == .loaded(totalCountText: "1개 저장소", repos: [swift]))
-    #expect(useCase.keywords == ["swift", "swift"])
-  }
-
-  @Test(arguments: [
-    Result<RepoSearchResult, RepoSearchError>.failure(.network),
-    .success(RepoSearchResult(totalCount: 0, repos: [])),
-  ])
-  func loadAfterFailureOrEmptyDoesNotRequestAgain(result: Result<RepoSearchResult, RepoSearchError>) async {
-    let useCase = FakeSearchReposUseCase(result)
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
-
-    await sut.load()
-
-    #expect(useCase.keywords == ["swift"])
-  }
-
   @Test func selectingRepoOpensIt() {
-    let sut = SearchResultPresenter(
-      keyword: "swift",
-      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift])))
-    )
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift]))))
     #expect(sut.selectedRepo == nil)
 
     sut.select(swift)
@@ -143,10 +96,7 @@ struct SearchResultPresenterTests {
   }
 
   @Test func selectingSameRepoAfterGoingBackOpensItAgain() {
-    let sut = SearchResultPresenter(
-      keyword: "swift",
-      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift])))
-    )
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift]))))
     sut.select(swift)
     sut.selectedRepo = nil
 
@@ -157,8 +107,8 @@ struct SearchResultPresenterTests {
 
   @Test func rowFiveBeforeEndRequestsNextPage() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[5])
 
@@ -168,8 +118,8 @@ struct SearchResultPresenterTests {
 
   @Test func rowBeforeThresholdDoesNotRequestNextPage() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[4])
 
@@ -179,8 +129,8 @@ struct SearchResultPresenterTests {
   @Test func loadingNextPageShowsIndicatorAndIgnoresDuplicateRequests() async {
     let gate = Gate()
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.success(Self.secondPage)], nextPageGate: gate)
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
     #expect(sut.nextPageState == .idle)
 
     let first = Task { await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[5]) }
@@ -196,8 +146,8 @@ struct SearchResultPresenterTests {
 
   @Test func nextPageFailureKeepsLoadedReposAndShowsRetry() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
@@ -207,8 +157,8 @@ struct SearchResultPresenterTests {
 
   @Test func retryNextPageRequestsSamePageAgainAndAppends() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network), .success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
     await sut.retryNextPage()
@@ -220,8 +170,8 @@ struct SearchResultPresenterTests {
 
   @Test func nextPageFailureDoesNotRequestAgainWhileScrolling() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network), .success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[8])
@@ -232,8 +182,8 @@ struct SearchResultPresenterTests {
 
   @Test func nextPageCancellationDoesNotShowRetry() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.cancelled), .success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
@@ -243,11 +193,64 @@ struct SearchResultPresenterTests {
   @Test func lastPageDoesNotRequestNextPage() async {
     let lastPage = RepoSearchResult(totalCount: 10, repos: Self.repos(1...10), page: 1, hasNextPage: false)
     let useCase = FakeSearchReposUseCase(.success(lastPage), nextPage: [.success(Self.secondPage)])
-    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
-    await sut.load()
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
     #expect(useCase.nextPageCalls.count == 0)
+  }
+
+  private static let kotlinResult = RepoSearchResult(totalCount: 3, repos: repos(31...33), page: 1, hasNextPage: false)
+
+  @Test func searchAgainReplacesResultsAndResetsNextPage() async {
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), .success(Self.kotlinResult), nextPage: [.failure(.network)])
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+    #expect(sut.nextPageState == .failed)
+
+    await sut.search("kotlin")
+
+    #expect(useCase.keywords == ["swift", "kotlin"])
+    #expect(sut.keyword == "kotlin")
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
+    #expect(sut.nextPageState == .idle)
+  }
+
+  @Test func searchAgainShowsLoadingAndIgnoresLatePreviousResponse() async {
+    let gate = Gate()
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), .success(Self.kotlinResult), searchGates: ["swift": gate])
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    let previous = Task { await sut.search("swift") }
+    while useCase.keywords.isEmpty { await Task.yield() }
+
+    await sut.search("kotlin")
+    gate.open()
+    await previous.value
+
+    #expect(sut.keyword == "kotlin")
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
+  }
+
+  @Test func searchAgainIgnoresLatePreviousNextPage() async {
+    let gate = Gate()
+    let useCase = FakeSearchReposUseCase(
+      .success(Self.firstPage),
+      .success(Self.kotlinResult),
+      nextPage: [.success(Self.secondPage)],
+      nextPageGate: gate
+    )
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+    let previous = Task { await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9]) }
+    while useCase.nextPageCalls.isEmpty { await Task.yield() }
+
+    await sut.search("kotlin")
+    gate.open()
+    await previous.value
+
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
+    #expect(sut.nextPageState == .idle)
   }
 }

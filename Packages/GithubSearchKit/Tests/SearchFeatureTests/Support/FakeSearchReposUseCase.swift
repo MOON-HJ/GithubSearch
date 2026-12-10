@@ -11,14 +11,26 @@ final class FakeSearchReposUseCase: SearchReposUseCase {
 
   private let state: Mutex<State>
   private let nextPageGate: Gate?
+  private let searchGates: [String: Gate]
 
-  init(
+  convenience init(
     _ results: Result<RepoSearchResult, RepoSearchError>...,
     nextPage nextPageResults: [Result<RepoSearchResult, RepoSearchError>] = [],
-    nextPageGate: Gate? = nil
+    nextPageGate: Gate? = nil,
+    searchGates: [String: Gate] = [:]
+  ) {
+    self.init(results, nextPage: nextPageResults, nextPageGate: nextPageGate, searchGates: searchGates)
+  }
+
+  init(
+    _ results: [Result<RepoSearchResult, RepoSearchError>],
+    nextPage nextPageResults: [Result<RepoSearchResult, RepoSearchError>] = [],
+    nextPageGate: Gate? = nil,
+    searchGates: [String: Gate] = [:]
   ) {
     state = Mutex(State(results: results, nextPageResults: nextPageResults))
     self.nextPageGate = nextPageGate
+    self.searchGates = searchGates
   }
 
   var keywords: [String] {
@@ -34,6 +46,7 @@ final class FakeSearchReposUseCase: SearchReposUseCase {
       state.keywords.append(keyword)
       return state.results.count > 1 ? state.results.removeFirst() : state.results[0]
     }
+    await searchGates[keyword]?.wait()
     return try result.get()
   }
 

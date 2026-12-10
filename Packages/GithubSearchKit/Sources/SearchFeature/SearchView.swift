@@ -2,41 +2,28 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-public struct SearchView<ResultView: View>: View {
+public struct SearchView: View {
   @Bindable private var presenter: SearchPresenter
-  private let makeResultView: (String) -> ResultView
 
-  public init(presenter: SearchPresenter, @ViewBuilder makeResultView: @escaping (String) -> ResultView) {
+  public init(presenter: SearchPresenter) {
     self.presenter = presenter
-    self.makeResultView = makeResultView
   }
 
   public var body: some View {
-    NavigationStack(path: $presenter.path) {
-      List {
-        SearchBar(text: $presenter.query, prompt: "저장소 검색") { presenter.search() }
-          .listRowSeparator(.hidden)
-        if presenter.isShowingSuggestions {
-          suggestionSection
-        } else if !presenter.recentSearches.isEmpty {
-          recentSearchSection
-        }
-      }
-      .listStyle(.plain)
-      .overlay {
-        if !presenter.isShowingSuggestions && presenter.recentSearches.isEmpty {
-          Text("최근 검색어가 없습니다")
-            .font(.subheadline)
-            .foregroundStyle(DesignTokens.Color.muted)
-        }
+    NavigationStack {
+      VStack(spacing: 0) {
+        SearchBar(
+          text: $presenter.query,
+          isFocused: $presenter.isFocused,
+          prompt: "저장소 검색",
+          onCancel: { presenter.cancel() },
+          onSubmit: { Task { await presenter.search() } }
+        )
+        .padding(.horizontal)
+        .padding(.vertical, DesignTokens.Spacing.small)
+        content
       }
       .navigationTitle("Search")
-      .navigationDestination(for: SearchRoute.self) { route in
-        switch route {
-        case .results(let keyword):
-          makeResultView(keyword)
-        }
-      }
     }
     .tint(DesignTokens.Color.primary)
     .alert("최근 검색어를 모두 삭제할까요?", isPresented: $presenter.isDeleteAllConfirmationPresented) {
@@ -45,10 +32,35 @@ public struct SearchView<ResultView: View>: View {
     }
   }
 
+  @ViewBuilder
+  private var content: some View {
+    switch presenter.content {
+    case .results:
+      SearchResultView(presenter: presenter.results)
+    case .suggestions:
+      List { suggestionSection }
+        .listStyle(.plain)
+    case .recentSearches:
+      List {
+        if !presenter.recentSearches.isEmpty {
+          recentSearchSection
+        }
+      }
+      .listStyle(.plain)
+      .overlay {
+        if presenter.recentSearches.isEmpty {
+          Text("최근 검색어가 없습니다")
+            .font(.subheadline)
+            .foregroundStyle(DesignTokens.Color.muted)
+        }
+      }
+    }
+  }
+
   private var suggestionSection: some View {
     ForEach(presenter.suggestions, id: \.keyword) { search in
       Button {
-        presenter.select(search)
+        Task { await presenter.select(search) }
       } label: {
         HStack {
           Text(search.keyword)
@@ -68,7 +80,7 @@ public struct SearchView<ResultView: View>: View {
       ForEach(presenter.recentSearches, id: \.keyword) { search in
         RecentSearchRow(
           keyword: search.keyword,
-          onSelect: { presenter.select(search) },
+          onSelect: { Task { await presenter.select(search) } },
           onDelete: { presenter.delete(search) }
         )
       }
