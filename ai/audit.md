@@ -532,3 +532,86 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T12:25:45Z
+**Issue**: 9
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #17 CI verify 녹색(최신 head, 테스트 35개), PR 5개 섹션·도식, assignee·feature 라벨 일치, #9 완료 기준 체크, UI 변경 없음, README 10개 섹션 유지, 크기 상한 이하, 머지 전 셀프리뷰 지적 1·2·4 반영과 답글, 사람 승인. unverified: 실제 GitHub API 호출(#10에서 확인)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:28:45Z
+**Issue**: 10
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red는 SearchResultPresenter 미정의로 컴파일 실패, Green 후 scripts/verify.sh 41개 실행·통과(SearchResultFeatureTests 7), 경고 0. 시뮬레이터: 실제 API로 결과 목록·결과 수(453,001개 저장소)·결과 없음 확인. 오류 화면은 요청 제한 재현 실패로 unverified
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:29:27Z
+**Issue**: 10
+**Event**: DECISION_RECORDED
+**Decision**: pr skill에 머지 전 셀프리뷰(reviewer·refuter) → 생존 지적 PR 코멘트 → 사람 검토·반영·답글 → 머지 확인 단계를 추가하고 CLAUDE.md 흐름·G6에 반영. #10 PR에 chore 커밋으로 포함
+**Options**: 별도 harness 이슈 먼저, #10 PR에 포함, #10 머지 후 진행
+**Rejected**: 별도 harness 이슈(사람 선택으로 이슈 하나=의도 하나 예외)
+**Input Ref**: 채팅 "PR squash 머지전에 셀프리뷰 진행 후 코멘트, 하네스 수정 필요", 질문 답변 "#10 PR에 함께 포함"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:33:21Z
+**Issue**: 10
+**Event**: GATE_RESULT
+**Gate**: G6 머지 전 셀프리뷰
+**Result**: pass
+**Evidence**: PR #18 CI verify 녹색. review-lens 지적 7건 → review-refuter 반증. 생존 4건(pr skill 12단계 reset 순서 65, 9단계 CI 실패 복구 절차 누락 45, Presenter 테스트 공백 30, View init마다 Presenter 생성 20), 기각 3건(audit 뒤 GATE_RESULT 기록은 기존 구조, retry 중 취소는 재진입 시 다시 불러옴, View 매핑은 design.md상 수동 확인 대상). 코멘트 게시는 사람 확인 대기
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:34:46Z
+**Issue**: 10
+**Event**: DECISION_RECORDED
+**Decision**: 결과 목록 로딩 표시를 ProgressView에서 스켈레톤 목록(RepoRow 자리표시 10행, redacted, 동작 줄이기 설정 시 깜빡임 끔)으로 교체
+**Options**: 사람 지시
+**Rejected**: ProgressView 유지
+**Input Ref**: 채팅 "리스트에 스켈레톤 UI 적용"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:34:46Z
+**Issue**: 10
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: View 변경이라 새 단위 테스트 없음(design.md: View는 수동 확인). scripts/verify.sh 41개 실행·통과, 경고 0. 시뮬레이터에서 kotlin 검색 직후 스켈레톤 표시 확인(ai/work/10/evidence/result-skeleton.png)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:40:26Z
+**Issue**: 10
+**Event**: DECISION_RECORDED
+**Decision**: PR #18 셀프리뷰 지적 1(pr skill 12단계 reset 순서), 2(9단계 CI 실패 복구 절차), 3(load 재진입 테스트) 반영. 4(View init마다 Presenter 생성)는 유지
+**Options**: 1·2·3 반영, 전부 반영
+**Rejected**: 지적 4 반영(메모리 사용량과 테스트 복잡도 증가 대비 이득이 작아 기존 유지가 합리적인 트레이드오프라는 사람 판단)
+**Input Ref**: 채팅 "1,2,3 반영 / 4. 메모리 사용량 및 테스트 복잡도 증가 때문에 기존을 유지하는것이 합리적인 트레이드오프라고 판단"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:40:26Z
+**Issue**: 10
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 추가 테스트 3개(인자 포함 4건)는 기존 동작을 고정하는 회귀 방지용이라 처음부터 통과(Red 없음). scripts/verify.sh 44개 실행·통과, 경고 0
+
+---
+

@@ -6,7 +6,9 @@ GitHub 저장소 검색 iOS 앱. 검색어를 입력하면 GitHub 검색 API로 
 
 ## 2. 데모
 
-작성 예정: 첫 화면 구현 PR
+| 검색 화면 | 검색 결과 | 결과 없음 |
+|---|---|---|
+| <img src="ai/work/8/evidence/search-recent.png" width="240"> | <img src="ai/work/10/evidence/result-list.png" width="240"> | <img src="ai/work/10/evidence/result-empty.png" width="240"> |
 
 ## 3. 요구 환경과 실행 방법
 
@@ -24,8 +26,9 @@ open GithubSearch.xcodeproj
 |---|---|---|
 | 1 | 최근 검색어 규칙: 앞뒤 공백 제거, 대소문자 무시 중복 제거(표시는 마지막 입력 형태), 최신순, 최대 10개, 개별·전체 삭제, 공백 검색어 무시 | 완료(#7, #8) |
 | 2 | 최근 검색어 기기 저장(UserDefaults, 앱 재시작 후 유지) | 완료(#7, #8) |
-| 3 | 검색 화면: 제목 아래 커스텀 검색바, 키보드 search로 검색, 최근 검색어 표시·선택·삭제·전체삭제(확인 팝업) | 완료(#8), 결과 화면은 임시(#10에서 연결) |
-| 4 | GitHub 저장소 검색 API 연결(첫 페이지), 403·429 요청 제한·연결 실패·응답 해석 실패를 오류로 구분 | 완료(#9), 화면 연결은 #10 |
+| 3 | 검색 화면: 제목 아래 커스텀 검색바, 키보드 search로 검색, 최근 검색어 표시·선택·삭제·전체삭제(확인 팝업) | 완료(#8) |
+| 4 | GitHub 저장소 검색 API 연결(첫 페이지), 403·429 요청 제한·연결 실패·응답 해석 실패를 오류로 구분 | 완료(#9) |
+| 5 | 검색 결과 화면: 결과 수(천 단위 구분), 썸네일·이름·소유자 목록, 결과 없음, 요청 제한·일반 오류와 다시 시도 | 완료(#10) |
 
 ## 5. 아키텍처
 
@@ -79,7 +82,7 @@ scripts/verify.sh
 - `DomainTests`: 최근 검색어 규칙(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지 요청(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환(`URLProtocol` 스텁, 네트워크 없음)
 - `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인, 가짜 `RecentSearchUseCase`로 테스트
-- `SearchResultFeatureTests`는 아직 스모크 테스트만 있음
+- `SearchResultFeatureTests`: `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도, 가짜 `SearchReposUseCase`로 테스트
 
 ## 8. AI 활용 개발
 
