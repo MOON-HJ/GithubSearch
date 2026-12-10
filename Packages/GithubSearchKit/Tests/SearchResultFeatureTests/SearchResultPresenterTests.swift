@@ -162,7 +162,7 @@ struct SearchResultPresenterTests {
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[5])
 
-    #expect(useCase.nextPageCallCount == 1)
+    #expect(useCase.nextPageCalls.count == 1)
     #expect(sut.state == .loaded(totalCountText: "100개 저장소", repos: Self.repos(1...20)))
   }
 
@@ -173,7 +173,7 @@ struct SearchResultPresenterTests {
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[4])
 
-    #expect(useCase.nextPageCallCount == 0)
+    #expect(useCase.nextPageCalls.count == 0)
   }
 
   @Test func loadingNextPageShowsIndicatorAndIgnoresDuplicateRequests() async {
@@ -181,20 +181,20 @@ struct SearchResultPresenterTests {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.success(Self.secondPage)], nextPageGate: gate)
     let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
     await sut.load()
-    #expect(sut.isLoadingNextPage == false)
+    #expect(sut.nextPageState == .idle)
 
     let first = Task { await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[5]) }
-    while useCase.nextPageCallCount == 0 { await Task.yield() }
-    #expect(sut.isLoadingNextPage)
+    while useCase.nextPageCalls.count == 0 { await Task.yield() }
+    #expect(sut.nextPageState == .loading)
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
     gate.open()
     await first.value
 
-    #expect(useCase.nextPageCallCount == 1)
-    #expect(sut.isLoadingNextPage == false)
+    #expect(useCase.nextPageCalls.count == 1)
+    #expect(sut.nextPageState == .idle)
   }
 
-  @Test func nextPageFailureKeepsLoadedRepos() async {
+  @Test func nextPageFailureKeepsLoadedReposAndShowsRetry() async {
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network)])
     let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
     await sut.load()
@@ -202,7 +202,42 @@ struct SearchResultPresenterTests {
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
     #expect(sut.state == .loaded(totalCountText: "100개 저장소", repos: Self.repos(1...10)))
-    #expect(sut.isLoadingNextPage == false)
+    #expect(sut.nextPageState == .failed)
+  }
+
+  @Test func retryNextPageRequestsSamePageAgainAndAppends() async {
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network), .success(Self.secondPage)])
+    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    await sut.load()
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+
+    await sut.retryNextPage()
+
+    #expect(useCase.nextPageCalls == [Self.firstPage, Self.firstPage])
+    #expect(sut.state == .loaded(totalCountText: "100개 저장소", repos: Self.repos(1...20)))
+    #expect(sut.nextPageState == .idle)
+  }
+
+  @Test func nextPageFailureDoesNotRequestAgainWhileScrolling() async {
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.network), .success(Self.secondPage)])
+    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    await sut.load()
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[8])
+
+    #expect(useCase.nextPageCalls.count == 1)
+    #expect(sut.nextPageState == .failed)
+  }
+
+  @Test func nextPageCancellationDoesNotShowRetry() async {
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.cancelled), .success(Self.secondPage)])
+    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    await sut.load()
+
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+
+    #expect(sut.nextPageState == .idle)
   }
 
   @Test func lastPageDoesNotRequestNextPage() async {
@@ -213,6 +248,6 @@ struct SearchResultPresenterTests {
 
     await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
 
-    #expect(useCase.nextPageCallCount == 0)
+    #expect(useCase.nextPageCalls.count == 0)
   }
 }

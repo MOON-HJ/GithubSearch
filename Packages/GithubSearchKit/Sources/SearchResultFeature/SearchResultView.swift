@@ -39,9 +39,14 @@ public struct SearchResultView: View {
             }
             .task { await presenter.loadNextPageIfNeeded(currentRepo: repo) }
           }
-          if presenter.isLoadingNextPage {
+          switch presenter.nextPageState {
+          case .idle:
+            EmptyView()
+          case .loading:
             RepoSkeletonRows(count: Self.nextPageSkeletonRowCount, accessibilityLabel: "다음 결과를 불러오는 중")
               .modifier(SkeletonPulse())
+          case .failed:
+            nextPageRetryRow
           }
         } header: {
           Text(totalCountText)
@@ -63,6 +68,22 @@ public struct SearchResultView: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+  }
+
+  private var nextPageRetryRow: some View {
+    VStack(spacing: DesignTokens.Spacing.small) {
+      Text("다음 결과를 불러오지 못했습니다.")
+        .font(.footnote)
+        .foregroundStyle(DesignTokens.Color.muted)
+      Button("다시 시도") {
+        Task { await presenter.retryNextPage() }
+      }
+      .buttonStyle(.bordered)
+      .tint(DesignTokens.Color.primary)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, DesignTokens.Spacing.medium)
+    .listRowSeparator(.hidden)
   }
 
   private func message(_ text: String) -> some View {

@@ -21,3 +21,13 @@ enum SearchResultFailure: Equatable {
   /// 그 밖의 실패(연결 실패, 실패 응답, 응답 해석 실패).
   case general
 }
+
+/// 결과 목록 끝에서 다음 페이지를 불러오는 상태.
+enum NextPageLoadState: Equatable {
+  /// 불러오는 중이 아니고 실패도 없음. 끝 근처 행이 보이면 다음 페이지를 요청할 수 있음.
+  case idle
+  /// 다음 페이지를 불러오는 중. 목록 끝에 스켈레톤 행을 보임.
+  case loading
+  /// 다음 페이지를 불러오지 못함. 목록 끝에 다시 시도 버튼을 보이고, 버튼을 누르기 전까지 자동으로 다시 요청하지 않음.
+  case failed
+}

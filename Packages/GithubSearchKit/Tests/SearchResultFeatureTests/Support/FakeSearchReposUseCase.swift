@@ -6,7 +6,7 @@ final class FakeSearchReposUseCase: SearchReposUseCase {
     var results: [Result<RepoSearchResult, RepoSearchError>]
     var nextPageResults: [Result<RepoSearchResult, RepoSearchError>]
     var keywords: [String] = []
-    var nextPageCallCount = 0
+    var nextPageCalls: [RepoSearchResult] = []
   }
 
   private let state: Mutex<State>
@@ -25,8 +25,8 @@ final class FakeSearchReposUseCase: SearchReposUseCase {
     state.withLock { $0.keywords }
   }
 
-  var nextPageCallCount: Int {
-    state.withLock { $0.nextPageCallCount }
+  var nextPageCalls: [RepoSearchResult] {
+    state.withLock { $0.nextPageCalls }
   }
 
   func search(_ keyword: String) async throws(RepoSearchError) -> RepoSearchResult {
@@ -39,7 +39,7 @@ final class FakeSearchReposUseCase: SearchReposUseCase {
 
   func searchNextPage(_ keyword: String, after current: RepoSearchResult) async throws(RepoSearchError) -> RepoSearchResult {
     let result = state.withLock { state in
-      state.nextPageCallCount += 1
+      state.nextPageCalls.append(current)
       return state.nextPageResults.count > 1 ? state.nextPageResults.removeFirst() : state.nextPageResults[0]
     }
     await nextPageGate?.wait()

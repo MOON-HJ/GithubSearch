@@ -6,7 +6,7 @@ import Observation
 public final class SearchResultPresenter {
   let keyword: String
   private(set) var state: SearchResultState = .loading
-  private(set) var isLoadingNextPage = false
+  private(set) var nextPageState: NextPageLoadState = .idle
   var selectedRepo: GitHubRepo?
   private var result: RepoSearchResult?
   private let searchReposUseCase: any SearchReposUseCase
@@ -37,16 +37,29 @@ public final class SearchResultPresenter {
   }
 
   func loadNextPageIfNeeded(currentRepo: GitHubRepo) async {
-    guard !isLoadingNextPage,
+    guard nextPageState == .idle,
           let result,
-          result.hasNextPage,
           let index = result.repos.firstIndex(of: currentRepo),
           index >= result.repos.count - Self.prefetchDistance
     else { return }
-    isLoadingNextPage = true
-    defer { isLoadingNextPage = false }
-    guard let next = try? await searchReposUseCase.searchNextPage(keyword, after: result) else { return }
-    show(next)
+    await loadNextPage(after: result)
+  }
+
+  func retryNextPage() async {
+    guard nextPageState == .failed, let result else { return }
+    await loadNextPage(after: result)
+  }
+
+  private func loadNextPage(after result: RepoSearchResult) async {
+    guard result.hasNextPage else { return }
+    nextPageState = .loading
+    do {
+      let next = try await searchReposUseCase.searchNextPage(keyword, after: result)
+      nextPageState = .idle
+      show(next)
+    } catch {
+      nextPageState = error == .cancelled ? .idle : .failed
+    }
   }
 
   func select(_ repo: GitHubRepo) {
