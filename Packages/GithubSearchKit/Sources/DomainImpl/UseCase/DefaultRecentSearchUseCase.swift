@@ -2,12 +2,12 @@ import Foundation
 import Domain
 
 public final class DefaultRecentSearchUseCase: RecentSearchUseCase {
-  public static let maxCount = 10
+  private static let maxCount = 10
 
   private let repository: RecentSearchRepository
-  private let now: () -> Date
+  private let now: @Sendable () -> Date
 
-  public init(repository: RecentSearchRepository, now: @escaping () -> Date = Date.init) {
+  public init(repository: RecentSearchRepository, now: @escaping @Sendable () -> Date = { Date() }) {
     self.repository = repository
     self.now = now
   }

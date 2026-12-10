@@ -1,10 +1,16 @@
 import Domain
+import Synchronization
 
 final class InMemoryRecentSearchRepository: RecentSearchRepository {
-  var stored: [RecentSearch]
+  private let state: Mutex<[RecentSearch]>
 
   init(_ stored: [RecentSearch] = []) {
-    self.stored = stored
+    state = Mutex(stored)
+  }
+
+  var stored: [RecentSearch] {
+    get { state.withLock { $0 } }
+    set { state.withLock { $0 = newValue } }
   }
 
   func load() -> [RecentSearch] {

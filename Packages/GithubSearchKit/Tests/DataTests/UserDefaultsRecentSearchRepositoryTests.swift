@@ -32,7 +32,7 @@ struct UserDefaultsRecentSearchRepositoryTests {
   @Test func loadsEmptyListWhenStoredValueIsCorrupted() {
     defer { makeDefaults().removePersistentDomain(forName: suiteName) }
     let defaults = makeDefaults()
-    defaults.set(Data("not json".utf8), forKey: UserDefaultsRecentSearchRepository.defaultKey)
+    defaults.set(Data("not json".utf8), forKey: UserDefaultsRecentSearchRepository.storageKey)
 
     #expect(UserDefaultsRecentSearchRepository(defaults: defaults).load().isEmpty)
   }

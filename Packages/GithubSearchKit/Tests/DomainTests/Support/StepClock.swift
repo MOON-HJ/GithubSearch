@@ -1,14 +1,17 @@
 import Foundation
+import Synchronization
 
-final class StepClock {
-  private var current: Date
+final class StepClock: Sendable {
+  private let current: Mutex<Date>
 
   init(start: Date = Date(timeIntervalSince1970: 1_000_000)) {
-    current = start
+    current = Mutex(start)
   }
 
   func now() -> Date {
-    defer { current = current.addingTimeInterval(60) }
-    return current
+    current.withLock { date in
+      defer { date = date.addingTimeInterval(60) }
+      return date
+    }
   }
 }
