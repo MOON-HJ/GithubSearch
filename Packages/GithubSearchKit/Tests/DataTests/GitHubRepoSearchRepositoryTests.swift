@@ -66,6 +66,14 @@ struct GitHubRepoSearchRepositoryTests {
     }
   }
 
+  @Test func cancellationBecomesCancelled() async {
+    StubURLProtocol.stub(.failure(.cancelled))
+
+    await #expect(throws: RepoSearchError.cancelled) {
+      try await sut.search("swift", page: 1)
+    }
+  }
+
   @Test func otherFailureStatusBecomesNetwork() async {
     StubURLProtocol.stub(.response(statusCode: 500, body: Data()))
 

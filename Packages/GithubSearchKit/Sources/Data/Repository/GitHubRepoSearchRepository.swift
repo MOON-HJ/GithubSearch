@@ -18,6 +18,10 @@ public final class GitHubRepoSearchRepository: RepoSearchRepository {
     let response: URLResponse
     do {
       (data, response) = try await session.data(for: makeRequest(keyword: keyword, page: page))
+    } catch is CancellationError {
+      throw .cancelled
+    } catch let error as URLError where error.code == .cancelled {
+      throw .cancelled
     } catch {
       throw .network
     }
