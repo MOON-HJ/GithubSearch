@@ -12,7 +12,7 @@ description: 구현이 끝난 이슈 브랜치에 스크린샷·README·도식�
 6. `pr-writer`가 PR 제목과 본문 5개 섹션(작업내용 `Closes #<id>`, 배경·결정 이유(배경은 "(사람 답변)"), 작업해결 방법(Mermaid 도식 또는 "도식 생략: <이유>", 읽는 순서, 리뷰어가 볼 곳), 결과물, 테스트 실행 결과)을 본문 파일에 쓴다. 라벨은 연결 이슈 라벨(`gh issue view <n> --json labels -q '.labels[].name'`)과 같게 한다. 커밋 type과 라벨이 어긋나면 알린다.
 7. 확인: PR 제목·본문, assignee·라벨, 체크리스트 결과, G6 자동 항목 판정, `unverified`를 보여주고 "① 진행: rebase, audit 커밋, push, PR 생성 ② 수정 요청"을 묻는다.
 8. 진행: `main` 위로 rebase → `ai/audit.md` 하나만 담은 `docs: audit 기록 (#<id>)` 커밋을 맨 끝에 → push → `gh pr create --assignee @me --label <라벨> --body-file <파일>`(draft 아님). rebase 중 audit 충돌은 두 쪽 항목을 모두 남긴다.
-9. CI는 백그라운드로 기다린다. CI가 실패하면 머지하지 않고 알린다.
+9. CI는 백그라운드로 기다린다. CI가 실패하면 머지하지 않고 알린다. 고칠 때는 12단계의 커밋 순서(audit 커밋 풀기 → `fix:` 커밋 → audit 커밋 재생성 → 사람 확인 뒤 `--force-with-lease`)를 따른다.
 10. 머지 전 셀프리뷰: PR diff(`git diff origin/main...HEAD`)를 렌즈별(correctness, concurrency, test-quality, requirements) `reviewer`로 병렬 검토하고 지적마다 `refuter`로 반증한다. 결과(생존·기각과 이유)를 `GATE_RESULT`로 남긴다.
 11. 리뷰 코멘트: 생존 지적을 보여주고 PR 코멘트로 남길지 묻는다. 승인되면 `gh api repos/<owner>/<repo>/pulls/<n>/reviews`(`event: COMMENT`)로 지적마다 해당 줄에 인라인 코멘트(지적, 실패 시나리오, 제안)를 달고, 리뷰 본문에 기각한 지적과 이유를 적는다. 생존 지적이 없으면 그 사실을 PR 코멘트로 남긴다.
 12. 사람 검토: 반영할 지적을 사람이 고를 때까지 멈춘다. 먼저 `git reset HEAD~1`로 audit 커밋을 푼다. 고른 지적은 `tdd` 규칙대로 Red → Green으로 고치고 지적마다 `fix:` 커밋(본문 첫 줄 `리뷰 지적: <요약>`)을 만든다. 맨 끝에 audit 커밋을 다시 만들고, 사람 확인 뒤 `--force-with-lease`로 push한다. PR 본문을 갱신하고 각 코멘트에 커밋 해시를 담아 답글을 단다.
