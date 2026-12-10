@@ -291,3 +291,128 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T11:23:32Z
+**Issue**: 6
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #14 CI verify 녹색(번들 5개 각 1개 실행·통과), PR 5개 섹션·도식, PR·이슈 assignee와 harness 라벨 일치, 이슈 완료 기준 2개 체크, UI 변경 없음, README 10개 섹션 유지, 파일 15개·약 160줄, 사람 승인(채팅 "진행")
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:25:32Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: scripts/verify.sh 종료 0, 테스트 13개 실행·통과(DomainTests 7, DataTests 3, 나머지 번들 각 1), 경고 0. Red: RecentSearch·UserDefaultsRecentSearchRepository 미정의로 테스트 빌드 실패 확인 후 구현
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:26:36Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: 자체 리뷰 지적 처리. 테스트 보강 3건(10개 가득 찬 상태 재기록, 3개 중 가운데 삭제·대소문자 무시 삭제, 기존 목록이 있을 때 공백 입력) 반영. 기기 시계 역행 시 새 검색이 맨 위에 오지 않는 지적은 기각
+**Options**: 반영 / 기각
+**Rejected**: 시계 역행 보정. S3이 순서를 검색 시각 최신순으로 정하고, 사용자가 기기 시간을 되돌리는 경우는 범위 밖. Sendable 미지정 참고 의견은 Presenter 구현(#8)에서 확인
+**Input Ref**: review-lens 자체 리뷰
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:26:36Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 리뷰 반영 후 scripts/verify.sh 종료 0, 테스트 16개 실행·통과(DomainTests 10, DataTests 3), 경고 0
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:31:08Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: Q6 B안. Domain을 DomainInterface(Entity, Repository·UseCase protocol, 오류)와 Domain(UseCase 구현)으로 분리. Data와 기능 모듈은 DomainInterface만 의존, 앱 타깃만 Domain import
+**Options**: A. 현행 유지+규칙 / B. 인터페이스·구현 모듈 분리 / C. UseCase마다 모듈 쌍
+**Rejected**: A는 DIP를 컴파일러가 강제하지 못함, C는 과제 규모에 과함
+**Input Ref**: Q6, 채팅 "B안(분리)"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:32:35Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G1
+**Result**: pass
+**Evidence**: 구조 변경(D7, DomainInterface/Domain 분리) 후 재승인(채팅 "G1 승인"). design.md 구조도·모듈 구성·구성 요소 표·D7 갱신, questions.md Q6 resolved
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:37:39Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: 모듈 이름 변경(인터페이스 DomainInterface→Domain, 구현 Domain→DomainImpl), RepoThumbnail을 DesignSystem에서 SearchResultFeature로 옮김. 테스트 target 이름 DomainTests는 하네스 변경을 피하려고 유지
+**Options**: 설계 문서 코멘트 반영
+**Rejected**: 없음
+**Input Ref**: design.md 코멘트 2건, 채팅 "코멘트 완료"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:37:39Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 모듈 이름 변경 후 scripts/verify.sh 종료 0, 테스트 16개 실행·통과, 경고 0
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:38:14Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G1
+**Result**: pass
+**Evidence**: 모듈 이름 변경(Domain/DomainImpl)과 RepoThumbnail 위치 변경 반영 설계 재승인(채팅 "승인·커밋")
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:39:31Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: PR 파일 수 상한(15개) 예외 허용. 16개 중 4개는 계획된 골격 파일 삭제
+**Options**: 예외로 진행 / 이슈 나누기
+**Rejected**: 이슈 나누기(커밋 재분할 비용)
+**Input Ref**: 채팅 "예외로 진행"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:49:47Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: 머지 전 셀프리뷰 지적 4건 중 1(읽기 쪽 10개 제한 테스트)·2(개별 삭제 저장 반영 단언) 반영, 3(Sendable)은 #8로 미룸, 4(동률 정렬)는 기각 제안. PR에 코멘트로 남김
+**Options**: 1·2 반영 / 반영 없이 머지
+**Rejected**: 반영 없이 머지
+**Input Ref**: 채팅 "코멘트 남겨주고 1, 2번 반영 후 코멘트 답글"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:49:47Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 리뷰 반영 후 scripts/verify.sh 종료 0, 테스트 17개 실행·통과, 경고 0. 변이 검사: recentSearches의 prefix 제거 시 listsAtMostTenEvenWhenMoreAreStored 실패 확인 후 원복
+
+---
+
