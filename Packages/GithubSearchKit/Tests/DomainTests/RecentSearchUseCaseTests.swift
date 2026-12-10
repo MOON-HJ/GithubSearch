@@ -60,6 +60,7 @@ struct RecentSearchUseCaseTests {
     sut.delete(sut.recentSearches()[1])
 
     #expect(sut.recentSearches().map(\.keyword) == ["kotlin"])
+    #expect(repository.stored.map(\.keyword) == ["kotlin"])
   }
 
   @Test func deleteAllRemovesEverySearch() {
@@ -105,6 +106,7 @@ struct RecentSearchUseCaseTests {
     sut.delete(RecentSearch(keyword: "KOTLIN", searchedAt: .distantPast))
 
     #expect(sut.recentSearches().map(\.keyword) == ["dart", "swift"])
+    #expect(repository.stored.map(\.keyword) == ["dart", "swift"])
   }
 
   @Test func blankKeywordLeavesExistingSearchesUntouched() {
@@ -115,5 +117,17 @@ struct RecentSearchUseCaseTests {
     sut.record("  ")
 
     #expect(repository.stored == before)
+  }
+
+  @Test func listsAtMostTenEvenWhenMoreAreStored() {
+    repository.stored = (1...12).map {
+      RecentSearch(keyword: "keyword\($0)", searchedAt: Date(timeIntervalSince1970: Double($0)))
+    }
+
+    let keywords = makeSUT().recentSearches().map(\.keyword)
+    #expect(keywords.count == 10)
+    #expect(keywords.first == "keyword12")
+    #expect(!keywords.contains("keyword1"))
+    #expect(!keywords.contains("keyword2"))
   }
 }
