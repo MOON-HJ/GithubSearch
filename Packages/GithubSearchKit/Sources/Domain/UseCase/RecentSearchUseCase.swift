@@ -10,4 +10,6 @@ public protocol RecentSearchUseCase: Sendable {
   func delete(_ search: RecentSearch)
   /// 모든 항목을 지움.
   func deleteAll()
+  /// 입력값(앞뒤 공백 제거)으로 시작하는 최근 검색어를 최신순으로 돌려줌. 대소문자를 무시하고, 입력값이 비면 빈 목록.
+  func suggestions(for query: String) -> [RecentSearch]
 }

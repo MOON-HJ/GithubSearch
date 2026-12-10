@@ -6,9 +6,9 @@ GitHub 저장소 검색 iOS 앱. 검색어를 입력하면 GitHub 검색 API로 
 
 ## 2. 데모
 
-| 검색 화면 | 검색 결과 | 결과 없음 | 저장소 페이지 | 다음 페이지 로딩 |
-|---|---|---|---|---|
-| <img src="ai/work/8/evidence/search-recent.png" width="240"> | <img src="ai/work/10/evidence/result-list.png" width="240"> | <img src="ai/work/10/evidence/result-empty.png" width="240"> | <img src="ai/work/11/evidence/repo-webview.png" width="240"> | <img src="ai/work/12/evidence/next-page-loading.png" width="240"> |
+| 검색 화면 | 자동완성 | 검색 결과 | 결과 없음 | 저장소 페이지 | 다음 페이지 로딩 |
+|---|---|---|---|---|---|
+| <img src="ai/work/8/evidence/search-recent.png" width="240"> | <img src="ai/work/13/evidence/autocomplete.png" width="240"> | <img src="ai/work/10/evidence/result-list.png" width="240"> | <img src="ai/work/10/evidence/result-empty.png" width="240"> | <img src="ai/work/11/evidence/repo-webview.png" width="240"> | <img src="ai/work/12/evidence/next-page-loading.png" width="240"> |
 
 ## 3. 요구 환경과 실행 방법
 
@@ -31,6 +31,7 @@ open GithubSearch.xcodeproj
 | 5 | 검색 결과 화면: 결과 수(천 단위 구분), 썸네일·이름·소유자 목록, 결과 없음, 요청 제한·일반 오류와 다시 시도 | 완료(#10) |
 | 6 | 저장소 선택 시 앱 안 WebView로 저장소 페이지 열기, 뒤로 가면 목록 위치 유지 | 완료(#11) |
 | 7 | 다음 페이지 미리 불러오기: 끝에서 5개 전 행이 보이면 요청해 이어 붙임, `min(전체 개수, 1000)` 또는 빈 페이지에서 멈춤, 불러오는 동안 목록 끝 스켈레톤 표시, 실패하면 받은 결과를 유지하고 목록 끝 다시 시도 버튼으로 같은 페이지 재요청 | 완료(#12) |
+| 8 | 최근 검색어 기반 자동완성: 입력값으로 시작하는 최근 검색어를 최신순으로 제안(대소문자 무시), 검색 날짜 `MM. dd.` 표시, 선택 시 검색, 입력을 지우면 최근 검색어 목록으로 복귀 | 완료(#13) |
 
 ## 5. 아키텍처
 
@@ -81,9 +82,9 @@ scripts/verify.sh
 빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
 
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
-- `DomainTests`: 최근 검색어 규칙(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
+- `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인, 가짜 `RecentSearchUseCase`로 테스트
+- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·자동완성 목록 전환·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`로 테스트
 - `SearchResultFeatureTests`: `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도, 가짜 `SearchReposUseCase`로 테스트
 
 ## 8. AI 활용 개발
