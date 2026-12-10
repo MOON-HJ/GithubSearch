@@ -80,4 +80,40 @@ struct RecentSearchUseCaseTests {
 
     #expect(sut.recentSearches().isEmpty)
   }
+
+  @Test func reRecordingExistingKeywordInFullListKeepsTheOthers() {
+    let sut = makeSUT()
+    for index in 1...10 {
+      sut.record("keyword\(index)")
+    }
+
+    sut.record("\tKEYWORD1\n")
+
+    let keywords = sut.recentSearches().map(\.keyword)
+    #expect(keywords.count == 10)
+    #expect(keywords.first == "KEYWORD1")
+    #expect(keywords.last == "keyword2")
+    #expect(keywords.filter { $0.lowercased() == "keyword1" }.count == 1)
+  }
+
+  @Test func deleteKeepsTheOthersInOrderAndIgnoresCase() {
+    let sut = makeSUT()
+    sut.record("swift")
+    sut.record("kotlin")
+    sut.record("dart")
+
+    sut.delete(RecentSearch(keyword: "KOTLIN", searchedAt: .distantPast))
+
+    #expect(sut.recentSearches().map(\.keyword) == ["dart", "swift"])
+  }
+
+  @Test func blankKeywordLeavesExistingSearchesUntouched() {
+    let sut = makeSUT()
+    sut.record("swift")
+    let before = repository.stored
+
+    sut.record("  ")
+
+    #expect(repository.stored == before)
+  }
 }
