@@ -22,8 +22,9 @@ open GithubSearch.xcodeproj
 
 | # | 기능 | 상태 |
 |---|---|---|
-| 1 | 최근 검색어 규칙: 앞뒤 공백 제거, 대소문자 무시 중복 제거(표시는 마지막 입력 형태), 최신순, 최대 10개, 개별·전체 삭제, 공백 검색어 무시 | 규칙·저장 완료(#7), 화면은 #8 |
-| 2 | 최근 검색어 기기 저장(UserDefaults, 앱 재시작 후 유지) | 저장 완료(#7), 화면은 #8 |
+| 1 | 최근 검색어 규칙: 앞뒤 공백 제거, 대소문자 무시 중복 제거(표시는 마지막 입력 형태), 최신순, 최대 10개, 개별·전체 삭제, 공백 검색어 무시 | 완료(#7, #8) |
+| 2 | 최근 검색어 기기 저장(UserDefaults, 앱 재시작 후 유지) | 완료(#7, #8) |
+| 3 | 검색 화면: 제목 아래 커스텀 검색바, 키보드 search로 검색, 최근 검색어 표시·선택·삭제·전체삭제 | 완료(#8), 결과 화면은 임시(#10에서 연결) |
 
 ## 5. 아키텍처
 
@@ -46,6 +47,7 @@ flowchart TD
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
 - 기능 모듈끼리는 서로 import하지 않고, 화면 사이 연결은 `AppContainer`가 맡음
+- 접근 제어: 앱 타깃이 쓰는 API만 `public`, 패키지 target 사이에서만 쓰는 것(`DesignTokens` 등)은 `package`, 모듈 안에서만 쓰는 것은 `internal`·`private`
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
 ## 6. 기술 결정
@@ -59,6 +61,8 @@ flowchart TD
 | 5 | 결과 표시 | 별도 화면으로 push | 화면별 상태 관리와 테스트 분리 |
 | 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
 | 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
+| 8 | 검색바 | `.searchable` 대신 `SearchFeature` 안의 커스텀 `SearchBar` | 시안처럼 제목 아래에 두고 취소 버튼·색을 맞춤. 이 화면에서만 쓰므로 DesignSystem에 두지 않음 |
+| 9 | 접근 제어 | 필요한 최소 범위(`public`·`package`·`internal`·`private`) | 모듈 밖에 드러나는 API를 줄여 내부 변경이 다른 모듈에 퍼지지 않게 함 |
 
 결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
 
@@ -73,7 +77,8 @@ scripts/verify.sh
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인)
-- 기능 모듈 번들은 아직 스모크 테스트만 있음
+- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제, 가짜 `RecentSearchUseCase`로 테스트
+- `SearchResultFeatureTests`는 아직 스모크 테스트만 있음
 
 ## 8. AI 활용 개발
 
