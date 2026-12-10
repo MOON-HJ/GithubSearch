@@ -117,6 +117,8 @@ private struct RecentSearchRow: View {
       .accessibilityLabel("\(keyword) 삭제")
       Spacer()
     }
+    .contentShape(Rectangle())
+    .onTapGesture(perform: onSelect)
     .listRowSeparator(.hidden)
   }
 }
