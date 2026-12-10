@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import Domain
-@testable import SearchResultFeature
+@testable import SearchFeature
 
 @MainActor
 struct SearchResultPresenterTests {

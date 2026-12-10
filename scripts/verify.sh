@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 SCHEME="${SCHEME:-GithubSearch}"
 DEST="${DEST:-platform=iOS Simulator,name=iPhone 18 Pro,OS=latest}"
-EXPECTED_TEST_BUNDLES="${EXPECTED_TEST_BUNDLES:-GithubSearchTests DomainTests DataTests SearchFeatureTests SearchResultFeatureTests}"
+EXPECTED_TEST_BUNDLES="${EXPECTED_TEST_BUNDLES:-GithubSearchTests DomainTests DataTests SearchFeatureTests}"
 BUILD_TIMEOUT="${BUILD_TIMEOUT:-600}"
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-180}"
 TEST_TIMEOUT="${TEST_TIMEOUT:-300}"
