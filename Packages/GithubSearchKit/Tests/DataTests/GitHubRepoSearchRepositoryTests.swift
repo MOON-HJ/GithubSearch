@@ -82,6 +82,35 @@ struct GitHubRepoSearchRepositoryTests {
     }
   }
 
+  @Test func nullAvatarBecomesNilURL() async throws {
+    let body = Data("""
+    {
+      "total_count": 1,
+      "items": [
+        {
+          "id": 1,
+          "name": "swift",
+          "html_url": "https://github.com/swiftlang/swift",
+          "owner": { "login": "swiftlang", "avatar_url": null }
+        }
+      ]
+    }
+    """.utf8)
+    StubURLProtocol.stub(.response(statusCode: 200, body: body))
+
+    let page = try await sut.search("swift", page: 1)
+
+    #expect(page.repos.map(\.avatarURL) == [nil])
+  }
+
+  @Test func missingItemsBecomesDecoding() async {
+    StubURLProtocol.stub(.response(statusCode: 200, body: Data(#"{ "total_count": 1 }"#.utf8)))
+
+    await #expect(throws: RepoSearchError.decoding) {
+      try await sut.search("swift", page: 1)
+    }
+  }
+
   @Test func malformedBodyBecomesDecoding() async {
     StubURLProtocol.stub(.response(statusCode: 200, body: Data("not json".utf8)))
 
