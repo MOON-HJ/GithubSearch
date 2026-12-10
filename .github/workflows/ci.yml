@@ -18,4 +18,4 @@ jobs:
         env:
           SCHEME: GithubSearch
           DEST: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
-          EXPECTED_TEST_BUNDLES: GithubSearchTests
+          EXPECTED_TEST_BUNDLES: GithubSearchTests DomainTests DataTests SearchFeatureTests SearchResultFeatureTests

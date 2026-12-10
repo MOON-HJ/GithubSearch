@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme `GithubSearch`, 테스트 타깃 `GithubSearchTests`. 앱 요구사항은 `req` skill로 받고, 작업 문서는 `ai/work/<id>/`에 둔다.
+iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme `GithubSearch`, 테스트 타깃 `GithubSearchTests`. 기능 코드는 로컬 패키지 `Packages/GithubSearchKit`(target `Domain`, `Data`, `DesignSystem`, `SearchFeature`, `SearchResultFeature`와 각 `<이름>Tests`, `DesignSystem` 제외)에 두고 앱 타깃은 조립만 함. 앱 요구사항은 `req` skill로 받고, 작업 문서는 `ai/work/<id>/`에 둔다.
 
 ## 원칙
 
@@ -31,6 +31,7 @@ iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme 
 .claude/hooks/                   # log-prompt.sh, log-output.sh, mask.py (audit 자동 기록)
 scripts/verify.sh                # G4 빌드·테스트
 scripts/capture.sh               # 시뮬레이터 스크린샷 → ai/work/<id>/evidence/
+Packages/GithubSearchKit/       # Domain ← Data, Domain·DesignSystem ← SearchFeature·SearchResultFeature. 기능 모듈끼리 import 금지, Domain은 SwiftUI·UIKit·URLSession·UserDefaults 금지
 ai/inputs/                       # 사람이 준 자료 원문(<NN>-<종류>.md, 비밀값 가림)
 ai/current-work                  # 현재 이슈 번호 한 줄(skill이 씀, 커밋 안 함)
 ai/audit.md                      # 저장소 전체 audit 하나
@@ -45,16 +46,17 @@ README.md                        # doc-writer만 생성·갱신(10개 섹션 고
 
 ```sh
 scripts/verify.sh                                   # G4: build-for-testing(경고=오류) → 시뮬레이터 부팅 → test-without-building → 번들별 실행 수 검사
-DEST="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" scripts/verify.sh   # 기본값: SCHEME=GithubSearch, DEST=iPhone 18 Pro·OS=latest, EXPECTED_TEST_BUNDLES=GithubSearchTests
+DEST="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" scripts/verify.sh   # 기본값: SCHEME=GithubSearch, DEST=iPhone 18 Pro·OS=latest, EXPECTED_TEST_BUNDLES=GithubSearchTests DomainTests DataTests SearchFeatureTests SearchResultFeatureTests
 scripts/capture.sh <id> <화면이름>                   # 부팅된 시뮬레이터 스크린샷
 ```
 
-- 단일 테스트(먼저 `build-for-testing` 필요): `xcodebuild test-without-building -scheme GithubSearch -destination "$DEST" -only-testing:GithubSearchTests/<TestSuite>/<testFunction>()`
+- 단일 테스트(먼저 `build-for-testing` 필요): `xcodebuild test-without-building -scheme GithubSearch -destination "$DEST" -only-testing:<번들>/<TestSuite>/<testFunction>()`(번들 예: `GithubSearchTests`, `DomainTests`)
+- 패키지 target을 더하면 `Package.swift`, 앱 타깃 product 의존(pbxproj), scheme 테스트 등록, `EXPECTED_TEST_BUNDLES`를 함께 고침
 - `verify.sh` 환경 변수: `SCHEME`, `DEST`(`id=` 우선, 없으면 name·OS로 UDID 선택, `OS=latest`는 최신 런타임), `EXPECTED_TEST_BUNDLES`(쉼표·공백 구분), `BUILD_TIMEOUT`(600)·`BOOT_TIMEOUT`(180)·`TEST_TIMEOUT`(300)
 - 로그: `ai/.last-build.log`, `ai/.last-test.log`, 결과 번들 `ai/.last-test.xcresult`. 시간 초과·러너 멈춤은 종료 코드 124. 스크립트 안에서 재시도하지 않음
 - 경고 0: 증분 빌드는 경고를 다시 출력하지 않으므로 `SWIFT/GCC_TREAT_WARNINGS_AS_ERRORS=YES`, 링커는 `-Xlinker -fatal_warnings`로 오류화. 로컬 SPM 패키지 때문에 `SWIFT_SUPPRESS_WARNINGS=NO`도 함께 넘김(`-suppress-warnings`와 충돌). `-Wl,` 형식은 패키지 테스트 번들 링크에서 거부됨
 - 테스트 번들을 더하면 `EXPECTED_TEST_BUNDLES`와 CI `env`를 함께 고침. 테스트 0개여도 `test-without-building`은 성공하므로 번들별 실행 수로 판정함
-- 로컬 SPM 패키지 test target은 scheme `BuildActionEntries`에 `buildForTesting = "YES"`(`ReferencedContainer = "container:<패키지 경로>"`)와 pbxproj main group 폴더 참조(`lastKnownFileType = wrapper`)가 모두 있어야 돔. 빠지면 오류 없이 건너뜀
+- 로컬 SPM 패키지 test target은 scheme `BuildActionEntries`에 `buildForTesting = "YES"`(`BuildableIdentifier = "primary"`, `ReferencedContainer = "container:<패키지 경로>"`)와 pbxproj main group 폴더 참조(`lastKnownFileType = wrapper`, `name` 없이 `path`만)가 모두 있어야 돔. 빠지거나 다르면 오류 없이 건너뜀
 - 기다리기: `verify.sh`는 백그라운드로 실행하고 완료 알림을 기다림. `pgrep -f verify.sh` 폴링 금지(자기 자신을 찾음). 같은 검증을 겹쳐 돌리지 않음
 - 러너 멈춤(`hung before establishing connection`, `failed to bless service hub`): ① `xcrun simctl shutdown all` ② CoreSimulator 서비스 재시작(`killall -9 com.apple.CoreSimulator.CoreSimulatorService`)은 다른 세션 시뮬레이터도 끄므로 사람 확인 뒤에만 ③ `verify.sh` 1회만 재실행 ④ 또 실패하면 `unverified`로 두고 CI로 판정
 
