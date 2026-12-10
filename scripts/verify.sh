@@ -21,28 +21,7 @@ fail() { echo "G4 fail: $1" >&2; exit "${2:-1}"; }
 
 rm -rf "$RESULT"
 
-step "빌드"
-# 증분 빌드는 이미 컴파일·링크된 결과의 경고를 다시 출력하지 않으므로, 컴파일러·링커 경고를 오류로 만들어 막는다.
-# 로컬 SPM 패키지 target은 -suppress-warnings로 컴파일되어 -warnings-as-errors와 충돌하므로 억제를 끈다.
-# 패키지 테스트 번들은 swiftc로 링크되어 -Wl, 형식을 받지 않으므로 -Xlinker로 넘긴다.
-BUILD_STATUS=0
-timeout "$BUILD_TIMEOUT" xcodebuild build-for-testing -scheme "$SCHEME" -destination "$DEST" \
-  SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO \
-  'OTHER_LDFLAGS=$(inherited) -Xlinker -fatal_warnings' >"$LOG" 2>&1 || BUILD_STATUS=$?
-step_done "빌드"
-[ "$BUILD_STATUS" -eq 124 ] && fail "빌드 시간 초과(${BUILD_TIMEOUT}초), 로그 $LOG" 124
-if [ "$BUILD_STATUS" -ne 0 ]; then
-  grep -E '(error|warning): ' "$LOG" | sort -u | head -20 >&2 || true
-  fail "빌드 실패(종료 $BUILD_STATUS), 로그 $LOG" "$BUILD_STATUS"
-fi
-
-WARNING_PATTERN='^(warning: |[^ ].*: warning: )'
-if grep -E "$WARNING_PATTERN" "$LOG" >/dev/null; then
-  grep -E "$WARNING_PATTERN" "$LOG" | sort -u >&2
-  fail "빌드 경고가 있음, 로그 $LOG"
-fi
-
-# DEST의 id=가 있으면 그대로 쓰고, 없으면 name과 OS로 고른다. OS=latest나 OS 생략은 그 이름의 기기가 있는 가장 최신 iOS 런타임.
+# 빌드와 테스트가 같은 기기를 쓰도록 먼저 고른다. DEST의 id=가 있으면 그대로 쓰고, 없으면 name과 OS로 고른다. OS=latest나 OS 생략은 그 이름의 기기가 있는 가장 최신 iOS 런타임.
 UDID=$(xcrun simctl list devices available -j | DEST="$DEST" /usr/bin/python3 -c '
 import json, os, sys
 d = dict(kv.strip().split("=", 1) for kv in os.environ["DEST"].split(",") if "=" in kv)
@@ -64,7 +43,32 @@ for runtime, devices in json.load(sys.stdin)["devices"].items():
 if best:
     print(best[1])
 ')
-[ -n "$UDID" ] || fail "DEST에 맞는 시뮬레이터가 없음: $DEST"
+if [ -z "$UDID" ]; then
+  echo "사용 가능한 iOS 시뮬레이터:" >&2
+  xcrun simctl list devices available | grep -E '^-- iOS|^ +iPhone' >&2 || true
+  fail "DEST에 맞는 시뮬레이터가 없음: $DEST"
+fi
+
+step "빌드"
+# 증분 빌드는 이미 컴파일·링크된 결과의 경고를 다시 출력하지 않으므로, 컴파일러·링커 경고를 오류로 만들어 막는다.
+# 로컬 SPM 패키지 target은 -suppress-warnings로 컴파일되어 -warnings-as-errors와 충돌하므로 억제를 끈다.
+# 패키지 테스트 번들은 swiftc로 링크되어 -Wl, 형식을 받지 않으므로 -Xlinker로 넘긴다.
+BUILD_STATUS=0
+timeout "$BUILD_TIMEOUT" xcodebuild build-for-testing -scheme "$SCHEME" -destination "id=$UDID" \
+  SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO \
+  'OTHER_LDFLAGS=$(inherited) -Xlinker -fatal_warnings' >"$LOG" 2>&1 || BUILD_STATUS=$?
+step_done "빌드"
+[ "$BUILD_STATUS" -eq 124 ] && fail "빌드 시간 초과(${BUILD_TIMEOUT}초), 로그 $LOG" 124
+if [ "$BUILD_STATUS" -ne 0 ]; then
+  grep -E '(error|warning): ' "$LOG" | sort -u | head -20 >&2 || true
+  fail "빌드 실패(종료 $BUILD_STATUS), 로그 $LOG" "$BUILD_STATUS"
+fi
+
+WARNING_PATTERN='^(warning: |[^ ].*: warning: )'
+if grep -E "$WARNING_PATTERN" "$LOG" >/dev/null; then
+  grep -E "$WARNING_PATTERN" "$LOG" | sort -u >&2
+  fail "빌드 경고가 있음, 로그 $LOG"
+fi
 
 # 미리 부팅해 두면 테스트 단계의 소요 시간이 부팅이 아닌 러너 연결 시간만 남는다.
 step "시뮬레이터 부팅($UDID)"
