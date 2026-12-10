@@ -85,3 +85,209 @@
 
 ---
 
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:37:34Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: 검색은 키보드 search 버튼으로 실행, 입력 중에는 자동완성만
+**Options**: A. 제출 시 검색 / B. 디바운스 자동 검색 / C. 둘 다
+**Rejected**: B는 API 제한과 저장 시점 모호, C는 기한 대비 복잡
+**Input Ref**: Q1 (질문지 파일 답변, 이 세션은 hook 등록 전이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:37:34Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: 최근 검색어 중복은 앞뒤 공백 제거·대소문자 무시로 판정, 표시는 마지막 입력 형태
+**Options**: A. 공백 제거·대소문자 무시 / B. 대소문자 구분 / C. 중복 허용
+**Rejected**: B는 같은 결과가 따로 쌓임, C는 목록이 중복으로 채워짐
+**Input Ref**: Q2 (질문지 파일 답변, 이 세션은 hook 등록 전이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:37:34Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: GitHub API는 비인증 호출, 403·429면 제한 안내와 다시 시도
+**Options**: A. 비인증 + 안내 / B. 선택적 토큰 / C. 토큰 필수
+**Rejected**: B는 설정 단계 증가, C는 평가자가 토큰 없이 실행 불가
+**Input Ref**: Q3 (질문지 파일 답변, 이 세션은 hook 등록 전이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:37:34Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: 디자인은 색·radius·간격 토큰만 적용, 폰트는 시스템 폰트
+**Options**: A. 토큰 + 시스템 폰트 / B. Pretendard 번들 / C. 시스템 기본
+**Rejected**: B는 폰트 파일·라이선스·Dynamic Type 작업 증가, C는 예시 화면 강조색과 다름
+**Input Ref**: Q4 (질문지 파일 답변, 이 세션은 hook 등록 전이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:37:34Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: 기본 요구사항 먼저, 이후 다음 페이지(X3·X4) → 자동완성(X1·X2)
+**Options**: A. 기본 → 페이지 → 자동완성 / B. 기본 → 자동완성 → 페이지 / C. 기본만
+**Rejected**: B는 결과가 30개에서 끊길 수 있음, C는 예시 화면 기능 누락
+**Input Ref**: Q5 (질문지 파일 답변, 이 세션은 hook 등록 전이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:00:55Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D1 아키텍처를 Clean Architecture(Repository, UseCase, Presenter, protocol과 생성자 주입)로 정함
+**Options**: A. Clean Architecture / B. @Observable ViewModel 하나 + protocol 두 개(처음 추천) / C. TCA
+**Rejected**: B는 업무 규칙과 화면 상태가 한 타입에 섞임, C는 외부 의존성과 학습 비용. 하네스의 "위임만 하는 계층 금지" 원칙은 UseCase마다 규칙을 두는 방식으로 지킴
+**Input Ref**: design.md 코멘트와 채팅 "코멘트 반영해서 design.md 다시 구성해줘"(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:06:02Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D2 최근 검색어 저장은 UserDefaults에 JSON
+**Options**: A. UserDefaults JSON / B. SwiftData / C. 파일 JSON
+**Rejected**: B는 10개 목록에 설정이 과함, C는 입출력 코드 증가
+**Input Ref**: design.md "사람의 선택" 기입(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:06:02Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D3 WebView는 WKWebView를 UIViewRepresentable로 감싸 push
+**Options**: A. WKWebView / B. SFSafariViewController / C. SwiftUI WebView
+**Rejected**: B는 WebView 요구사항 해석이 갈림, C는 iOS 26 이상
+**Input Ref**: design.md "사람의 선택" 기입(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:06:02Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D4 썸네일은 AsyncImage, 이미지 로딩을 RepoThumbnail View로 분리해 이후 커스텀 로더·캐시로 교체 가능하게 함
+**Options**: A. AsyncImage / B. 직접 만든 로더와 NSCache / C. Kingfisher
+**Rejected**: B는 지금 단계에 코드 증가, C는 외부 의존성
+**Input Ref**: design.md "사람의 선택" 기입(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:06:02Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D5 검색 결과는 별도 화면(SearchResultView, SearchResultPresenter)으로 push
+**Options**: A. 한 화면 안 상태 전환(처음 추천) / B. 별도 화면 push / C. 시트
+**Rejected**: A는 한 View에 상태 분기가 몰림, C는 검색 흐름이 끊김. B의 한계(결과 화면에서 검색어 수정 시 뒤로 가야 함)는 받아들임
+**Input Ref**: design.md "사람의 선택" 기입(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:09:21Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D6 Swift Package 단위 모듈화(계층·기능별 target: Domain, Data, DesignSystem, SearchFeature, SearchResultFeature). 패키지 개수(하나 또는 여럿)는 G1에서 확인
+**Options**: A. 로컬 패키지 하나 + target 5개 / B. 패키지 5개 / C. 앱 타깃 폴더 구분
+**Rejected**: C는 의존 경계를 컴파일러가 막지 않음. A와 B 중 선택은 G1 대기
+**Input Ref**: design.md 코멘트(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:10:12Z
+**Issue**: #5
+**Event**: GATE_RESULT
+**Gate**: G1
+**Result**: pass
+**Evidence**: 사람 승인(채팅 "G1 승인"). 이슈 #5, 수용 기준 20개 판정 가능, 질문지 열린 질문 0, design.md에 구조도·화면 흐름·모듈 구성·구성 요소 16개·테스트 대체 지점 7개, 결정 D1~D6 사람 선택 기록, 수용 기준별 담당 구성 요소 있음
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:10:12Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: D6 패키지 하나(GithubSearchKit)에 target 5개, 하네스 변경은 첫 harness 하위 이슈로 먼저 머지
+**Options**: A. 패키지 하나 + target 5개 / B. 패키지 5개 / C. 앱 타깃 폴더 구분
+**Rejected**: B는 등록·Package.swift 관리가 5배, C는 경계를 컴파일러가 막지 않음
+**Input Ref**: 채팅 "G1 승인"(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:13:24Z
+**Issue**: #5
+**Event**: GATE_RESULT
+**Gate**: G2
+**Result**: pass
+**Evidence**: 사람 승인(채팅 "승인·발행"). G1 통과, plan.md에 하위 이슈 8개·수용 기준 연결·이슈별 테스트 목록·순서와 의존·예상 규모(모두 400줄 이하)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:14:05Z
+**Issue**: #5
+**Event**: DECISION_RECORDED
+**Decision**: 하위 이슈 #6~#13 발행(I1~I8), #5 본문에 하위 이슈 목록 추가
+**Options**: 승인·발행 / 수정 요청
+**Rejected**: 수정 요청
+**Input Ref**: 채팅 "승인·발행"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:18:56Z
+**Issue**: 6
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: scripts/verify.sh 종료 0, 번들 5개(GithubSearchTests, DomainTests, DataTests, SearchFeatureTests, SearchResultFeatureTests) 각 1개 실행·통과, 경고 0. Red: 스모크 테스트가 cannot find DomainModule 등으로 먼저 실패. 패키지 경고 검사: Domain에 미사용 변수를 넣으면 빌드 실패(종료 65) 확인 후 원복
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:19:16Z
+**Issue**: 6
+**Event**: DECISION_RECORDED
+**Decision**: SearchFeature와 SearchResultFeature를 별도 모듈로 유지, 모듈 간 연결은 Composition Root(AppContainer)가 담당
+**Options**: 기능 모듈 2개 분리 / SearchFeature 하나로 통합(Presenter·View만 분리)
+**Rejected**: 통합안. 단기 구현 효율보다 컴파일 수준 의존성 제어, 독립 테스트 환경, 확장성을 우선함
+**Input Ref**: 채팅 "현재 과제 규모에서는 모듈 분리에 따른 비용이 더 클 수 있으나…"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:19:29Z
+**Issue**: 6
+**Event**: DECISION_RECORDED
+**Decision**: 자체 리뷰 지적 처리. 스모크 테스트가 상수 비교뿐인 점은 골격 단계 허용, 실제 코드가 들어오는 이슈에서 표지 파일과 함께 지우도록 plan.md에 적음. Package.swift 의존 방향 검사 CI 스텝 제안은 범위 밖으로 기각. Data 모듈 이름과 Foundation.Data 충돌 우려는 사람 결정 대기
+**Options**: 반영 / 기각 / 사람에게 질문
+**Rejected**: CI 의존 검사 스텝(하네스 범위 확장)
+**Input Ref**: review-lens 자체 리뷰
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:20:07Z
+**Issue**: 6
+**Event**: DECISION_RECORDED
+**Decision**: Data 모듈 이름 유지, 모듈 이름 한정(Data.<타입>)을 쓰지 않는 규칙을 design.md에 적음
+**Options**: DataLayer로 변경 / Data 유지
+**Rejected**: DataLayer로 변경
+**Input Ref**: 채팅 "Data 유지"
+
+---
+

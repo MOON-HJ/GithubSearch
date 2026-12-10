@@ -2,7 +2,7 @@
 
 ## 1. 개요
 
-작성 예정: 첫 작업 요구사항(`req`) 정리 후. 기술 스택은 SwiftUI, 최소 iOS 18, Swift Testing.
+GitHub 저장소 검색 iOS 앱. 검색어를 입력하면 GitHub 검색 API로 저장소를 찾아 목록으로 보여주고, 최근 검색어를 기기에 저장해 다시 쓸 수 있게 함. 기술 스택은 SwiftUI, 최소 iOS 18, Swift Testing. 요구사항은 [`ai/work/5/requirements.md`](ai/work/5/requirements.md).
 
 ## 2. 데모
 
@@ -24,11 +24,37 @@ open GithubSearch.xcodeproj
 
 ## 5. 아키텍처
 
-작성 예정: 첫 작업 설계(G1) 승인 후
+Clean Architecture(Repository, UseCase, Presenter)를 로컬 Swift Package `Packages/GithubSearchKit`의 모듈로 나눔. 앱 타깃은 Composition Root(`AppContainer`)로 모듈을 조립만 함.
+
+```mermaid
+flowchart TD
+  App[GithubSearch 앱 타깃<br/>AppContainer 조립] --> SearchFeature
+  App --> SearchResultFeature
+  App --> Data
+  SearchFeature[SearchFeature<br/>검색 화면] --> Domain
+  SearchFeature --> DesignSystem
+  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, WebView] --> Domain
+  SearchResultFeature --> DesignSystem
+  Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase, Repository protocol]
+  DesignSystem[DesignSystem<br/>디자인 토큰, 썸네일]
+```
+
+- 의존 방향: 기능 모듈 → Domain ← Data. Domain은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
+- 기능 모듈끼리는 서로 import하지 않고, 화면 사이 연결은 `AppContainer`가 맡음
+- 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
 ## 6. 기술 결정
 
-작성 예정: 첫 작업 설계(G1) 승인 후
+| # | 결정 | 선택 | 이유 |
+|---|---|---|---|
+| 1 | 아키텍처 | Clean Architecture(Repository, UseCase, Presenter), protocol과 생성자 주입 | 계층마다 가짜를 넣어 테스트 |
+| 2 | 최근 검색어 저장 | UserDefaults(JSON) | 최대 10개 소량 데이터 |
+| 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
+| 4 | 썸네일 | `AsyncImage`, `RepoThumbnail` View로 분리 | 나중에 로더·캐시를 바꿔도 행 코드는 그대로 |
+| 5 | 결과 표시 | 별도 화면으로 push | 화면별 상태 관리와 테스트 분리 |
+| 6 | 모듈화 | 로컬 패키지 하나에 target 5개 | 의존 경계를 컴파일러가 강제 |
+
+결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
 
 ## 7. 테스트와 검증
 
@@ -36,7 +62,10 @@ open GithubSearch.xcodeproj
 scripts/verify.sh
 ```
 
-빌드(경고 0) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림. 테스트 수와 범위는 작성 예정: 첫 기능 이슈 PR.
+빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
+
+- 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
+- 현재는 모듈별 스모크 테스트만 있음. 기능 테스트는 기능 이슈 PR에서 추가
 
 ## 8. AI 활용 개발
 
