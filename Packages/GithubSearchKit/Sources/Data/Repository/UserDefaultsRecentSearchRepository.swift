@@ -1,7 +1,8 @@
 import Foundation
 import Domain
 
-public final class UserDefaultsRecentSearchRepository: RecentSearchRepository {
+// UserDefaults는 스레드 안전하다고 문서화돼 있지만 SDK에 Sendable 표시가 없어 직접 보증함.
+public final class UserDefaultsRecentSearchRepository: RecentSearchRepository, @unchecked Sendable {
   public static let defaultKey = "recentSearches"
 
   private let defaults: UserDefaults
