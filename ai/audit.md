@@ -615,3 +615,43 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T12:42:04Z
+**Issue**: 10
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #18 CI verify 녹색(최신 head, 테스트 44개), PR 5개 섹션·도식·스크린샷 3장, assignee·feature 라벨 일치, 머지 전 셀프리뷰 코멘트 4건(1·2·3 반영, 4 사람 판단으로 유지)과 답글, README 10개 섹션 유지, 크기 상한 이하, 사람 승인. unverified: 오류 화면(요청 제한·일반 오류, 다시 시도) 수동 확인, #10 완료 기준 1·3 미체크
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:44:05Z
+**Issue**: 11
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red는 SearchResultPresenter.select·selectedRepo 미정의로 컴파일 실패, Green 후 scripts/verify.sh 45개 실행·통과, 경고 0. 시뮬레이터: 스크롤한 목록에서 SwiftMessages 선택 → WebView로 저장소 페이지 표시, 뒤로 가면 스크롤 위치 유지(ai/work/11/evidence)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:46:52Z
+**Issue**: 11
+**Event**: GATE_RESULT
+**Gate**: G6 머지 전 셀프리뷰
+**Result**: pass
+**Evidence**: PR #19 CI verify 녹색. review-lens 지적 4건(모두 nit) → review-refuter 반증. 생존 1건(selectedRepo 테스트가 대입만 확인, 뒤로 가기·재선택 미검증 60), 기각 3건(행 Button 틴트: 템플릿 이미지 없음, updateUIView 비어 있음: 항목마다 새 WebView 생성, selectedRepo setter: 바인딩에 필요). 코멘트 게시는 사람 확인 대기
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:49:31Z
+**Issue**: 11
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 리뷰 지적(선택 테스트 대입만 확인) 반영 후 scripts/verify.sh 46개 실행·통과, 경고 0
+
+---
+
