@@ -122,4 +122,17 @@ struct SearchResultPresenterTests {
 
     #expect(useCase.keywords == ["swift"])
   }
+
+  @Test func selectingRepoOpensIt() async {
+    let sut = SearchResultPresenter(
+      keyword: "swift",
+      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchPage(totalCount: 1, repos: [swift])))
+    )
+    await sut.load()
+    #expect(sut.selectedRepo == nil)
+
+    sut.select(swift)
+
+    #expect(sut.selectedRepo == swift)
+  }
 }

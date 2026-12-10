@@ -6,6 +6,7 @@ import Observation
 public final class SearchResultPresenter {
   let keyword: String
   private(set) var state: SearchResultState = .loading
+  var selectedRepo: GitHubRepo?
   private let searchReposUseCase: any SearchReposUseCase
 
   public init(keyword: String, searchReposUseCase: any SearchReposUseCase) {
@@ -32,6 +33,10 @@ public final class SearchResultPresenter {
   func retry() async {
     state = .loading
     await load()
+  }
+
+  func select(_ repo: GitHubRepo) {
+    selectedRepo = repo
   }
 
   private static func totalCountText(_ count: Int) -> String {

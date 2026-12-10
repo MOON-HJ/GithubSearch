@@ -1,7 +1,7 @@
 import Foundation
 
 /// GitHub 저장소 하나의 검색 결과 항목.
-public struct GitHubRepo: Equatable, Identifiable, Sendable {
+public struct GitHubRepo: Hashable, Identifiable, Sendable {
   /// GitHub가 부여한 저장소 고유 번호.
   public let id: Int
   /// 저장소 이름(소유자 제외).

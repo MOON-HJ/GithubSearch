@@ -14,6 +14,11 @@ public struct SearchResultView: View {
       .navigationTitle(presenter.keyword)
       .navigationBarTitleDisplayMode(.inline)
       .task { await presenter.load() }
+      .navigationDestination(item: $presenter.selectedRepo) { repo in
+        RepoWebView(url: repo.htmlURL)
+          .navigationTitle(repo.name)
+          .navigationBarTitleDisplayMode(.inline)
+      }
   }
 
   @ViewBuilder
@@ -24,7 +29,13 @@ public struct SearchResultView: View {
     case .loaded(let totalCountText, let repos):
       List {
         Section {
-          ForEach(repos) { RepoRow(repo: $0) }
+          ForEach(repos) { repo in
+            Button {
+              presenter.select(repo)
+            } label: {
+              RepoRow(repo: repo)
+            }
+          }
         } header: {
           Text(totalCountText)
             .font(.footnote)
