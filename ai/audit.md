@@ -64,3 +64,24 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T10:13:25Z
+**Issue**: #1
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #2 CI run 48522099137 통과, PR 5개 섹션·도식, assignee·harness 라벨 일치, 사람 승인 후 squash 머지(12c82a8). 머지 뒤 main 브랜치 보호 적용(verify 필수, strict, 선형 이력, 관리자 포함, 강제 push·삭제 금지)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T10:13:25Z
+**Issue**: #3
+**Event**: DECISION_RECORDED
+**Decision**: BOOTSTRAP.md 삭제 전 지시서 8장 대응 표 15행을 생성 파일에서 확인하고 삭제
+**Options**: A. 지금 삭제 / B. 첫 기능 작업 뒤 삭제 / C. docs 폴더로 옮겨 보존
+**Rejected**: B는 지시서와 생성 파일이 어긋날 위험이 이어짐, C는 지시서가 규칙처럼 읽혀 혼동, 이력은 #1·#2에 남음
+**Input Ref**: 채팅 답변 "삭제 PR 진행"(hook 등록 전 세션이라 HUMAN_INPUT 없음)
+
+---
+
