@@ -17,4 +17,5 @@ jobs:
         run: scripts/verify.sh
         env:
           SCHEME: GithubSearch
+          DEST: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
           EXPECTED_TEST_BUNDLES: GithubSearchTests

@@ -130,7 +130,7 @@ scripts/capture.sh <id> <화면이름>                   # 부팅된 시뮬레�
 
 ## 미정 사항
 
-- self-hosted 러너 등록과 그 Mac의 Xcode·시뮬레이터 구성(`DEST` 기본값 iPhone 18 Pro가 있는지): 확인 필요
+- CI 러너 Mac은 iOS 26.5 런타임만 있어 `ci.yml`에서 `DEST`를 iPhone 17 Pro로 지정. 러너의 Xcode 버전: 확인 필요
 - 공개 저장소라 외부 기여자 fork PR 워크플로는 승인 뒤에만 돌게 Actions 설정 필요: 확인 필요
 - 크기 상한 수치(400줄·15파일), 린트·커버리지 하한 도입 여부: 확인 필요
 - 스크린샷 화면 진입 방법(수동 조작 또는 launch argument): 확인 필요
