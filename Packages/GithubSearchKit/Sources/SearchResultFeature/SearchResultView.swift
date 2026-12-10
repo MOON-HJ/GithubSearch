@@ -20,8 +20,7 @@ public struct SearchResultView: View {
   private var content: some View {
     switch presenter.state {
     case .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      RepoSkeletonList()
     case .loaded(let totalCountText, let repos):
       List {
         Section {
