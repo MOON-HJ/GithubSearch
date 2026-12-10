@@ -39,4 +39,10 @@ final class FakeRecentSearchUseCase: RecentSearchUseCase {
   func deleteAll() {
     state.withLock { $0.searches = [] }
   }
+
+  func suggestions(for query: String) -> [RecentSearch] {
+    state.withLock { state in
+      query.isEmpty ? [] : state.searches.filter { $0.keyword.hasPrefix(query) }
+    }
+  }
 }

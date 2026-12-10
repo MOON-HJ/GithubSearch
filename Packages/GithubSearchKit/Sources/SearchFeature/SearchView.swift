@@ -16,13 +16,15 @@ public struct SearchView<ResultView: View>: View {
       List {
         SearchBar(text: $presenter.query, prompt: "저장소 검색") { presenter.search() }
           .listRowSeparator(.hidden)
-        if !presenter.recentSearches.isEmpty {
+        if presenter.isShowingSuggestions {
+          suggestionSection
+        } else if !presenter.recentSearches.isEmpty {
           recentSearchSection
         }
       }
       .listStyle(.plain)
       .overlay {
-        if presenter.recentSearches.isEmpty {
+        if !presenter.isShowingSuggestions && presenter.recentSearches.isEmpty {
           Text("최근 검색어가 없습니다")
             .font(.subheadline)
             .foregroundStyle(DesignTokens.Color.muted)
@@ -46,6 +48,24 @@ public struct SearchView<ResultView: View>: View {
           onConfirm: { presenter.confirmDeleteAll() }
         )
       }
+    }
+  }
+
+  private var suggestionSection: some View {
+    ForEach(presenter.suggestions, id: \.keyword) { search in
+      Button {
+        presenter.select(search)
+      } label: {
+        HStack {
+          Text(search.keyword)
+            .foregroundStyle(DesignTokens.Color.ink)
+          Spacer()
+          Text(presenter.dateText(for: search))
+            .font(.caption)
+            .foregroundStyle(DesignTokens.Color.muted)
+        }
+      }
+      .listRowSeparator(.hidden)
     }
   }
 

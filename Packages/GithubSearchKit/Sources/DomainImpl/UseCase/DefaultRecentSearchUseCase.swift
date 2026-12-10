@@ -31,6 +31,14 @@ public final class DefaultRecentSearchUseCase: RecentSearchUseCase {
   public func deleteAll() {
     repository.save([])
   }
+
+  public func suggestions(for query: String) -> [RecentSearch] {
+    let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return [] }
+    return recentSearches().filter {
+      $0.keyword.range(of: trimmed, options: [.caseInsensitive, .anchored]) != nil
+    }
+  }
 }
 
 private extension RecentSearch {

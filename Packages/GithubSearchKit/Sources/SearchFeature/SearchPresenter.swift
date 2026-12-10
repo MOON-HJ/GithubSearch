@@ -1,19 +1,36 @@
 import Domain
+import Foundation
 import Observation
 
 @MainActor
 @Observable
 public final class SearchPresenter {
-  var query = ""
+  var query = "" {
+    didSet { reloadSuggestions() }
+  }
   var path: [SearchRoute] = []
   private(set) var recentSearches: [RecentSearch] = []
+  private(set) var suggestions: [RecentSearch] = []
   var isDeleteAllConfirmationPresented = false
 
   private let recentSearchUseCase: any RecentSearchUseCase
+  private let dateFormatter: DateFormatter
 
-  public init(recentSearchUseCase: any RecentSearchUseCase) {
+  public init(recentSearchUseCase: any RecentSearchUseCase, timeZone: TimeZone = .current) {
     self.recentSearchUseCase = recentSearchUseCase
+    dateFormatter = DateFormatter()
+    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+    dateFormatter.timeZone = timeZone
+    dateFormatter.dateFormat = "MM. dd."
     reload()
+  }
+
+  var isShowingSuggestions: Bool {
+    !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  func dateText(for search: RecentSearch) -> String {
+    dateFormatter.string(from: search.searchedAt)
   }
 
   func search() {
@@ -54,5 +71,10 @@ public final class SearchPresenter {
 
   private func reload() {
     recentSearches = recentSearchUseCase.recentSearches()
+    reloadSuggestions()
+  }
+
+  private func reloadSuggestions() {
+    suggestions = recentSearchUseCase.suggestions(for: query)
   }
 }

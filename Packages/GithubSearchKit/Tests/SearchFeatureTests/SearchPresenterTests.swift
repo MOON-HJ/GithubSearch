@@ -89,4 +89,44 @@ struct SearchPresenterTests {
     #expect(sut.recentSearches.isEmpty)
     #expect(!sut.isDeleteAllConfirmationPresented)
   }
+
+  @Test func typingShowsSuggestionsAndClearingReturnsToRecentSearches() {
+    let swiftUI = RecentSearch(keyword: "swiftui", searchedAt: Date(timeIntervalSince1970: 300))
+    let sut = SearchPresenter(recentSearchUseCase: FakeRecentSearchUseCase([swiftUI, swift, kotlin]))
+    #expect(sut.isShowingSuggestions == false)
+
+    sut.query = "swift"
+    #expect(sut.isShowingSuggestions)
+    #expect(sut.suggestions.map(\.keyword) == ["swiftui", "swift"])
+
+    sut.query = "k"
+    #expect(sut.suggestions.map(\.keyword) == ["kotlin"])
+
+    sut.query = "  "
+    #expect(sut.isShowingSuggestions == false)
+    #expect(sut.suggestions.isEmpty)
+    #expect(sut.recentSearches.map(\.keyword) == ["swiftui", "swift", "kotlin"])
+  }
+
+  @Test func selectingSuggestionSearchesThatKeyword() {
+    let useCase = FakeRecentSearchUseCase([swift, kotlin])
+    let sut = SearchPresenter(recentSearchUseCase: useCase)
+    sut.query = "sw"
+
+    sut.select(sut.suggestions[0])
+
+    #expect(useCase.recorded == ["swift"])
+    #expect(sut.path == [.results("swift")])
+    #expect(sut.query == "swift")
+  }
+
+  @Test func suggestionDateIsMonthDotDayDot() {
+    let sut = SearchPresenter(
+      recentSearchUseCase: FakeRecentSearchUseCase(),
+      timeZone: TimeZone(identifier: "Asia/Seoul")!
+    )
+    let search = RecentSearch(keyword: "swift", searchedAt: Date(timeIntervalSince1970: 1_741_478_400))
+
+    #expect(sut.dateText(for: search) == "03. 09.")
+  }
 }

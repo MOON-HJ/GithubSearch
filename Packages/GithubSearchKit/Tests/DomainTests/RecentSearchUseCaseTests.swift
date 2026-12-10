@@ -130,4 +130,22 @@ struct RecentSearchUseCaseTests {
     #expect(!keywords.contains("keyword1"))
     #expect(!keywords.contains("keyword2"))
   }
+
+  @Test func suggestsSearchesStartingWithQueryIgnoringCaseNewestFirst() {
+    let sut = makeSUT()
+    sut.record("Swift")
+    sut.record("kotlin")
+    sut.record("swiftui")
+    sut.record("awesome-swift")
+
+    #expect(sut.suggestions(for: " SWI ").map(\.keyword) == ["swiftui", "Swift"])
+  }
+
+  @Test(arguments: ["", "   "])
+  func blankQuerySuggestsNothing(query: String) {
+    let sut = makeSUT()
+    sut.record("swift")
+
+    #expect(sut.suggestions(for: query).isEmpty)
+  }
 }
