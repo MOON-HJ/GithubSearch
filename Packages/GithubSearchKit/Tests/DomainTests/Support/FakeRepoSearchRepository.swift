@@ -3,14 +3,14 @@ import Synchronization
 
 final class FakeRepoSearchRepository: RepoSearchRepository {
   private struct State {
-    var result: Result<RepoSearchPage, RepoSearchError>
+    var results: [Result<RepoSearchPage, RepoSearchError>]
     var calls: [(keyword: String, page: Int)] = []
   }
 
   private let state: Mutex<State>
 
-  init(result: Result<RepoSearchPage, RepoSearchError>) {
-    state = Mutex(State(result: result))
+  init(_ results: Result<RepoSearchPage, RepoSearchError>...) {
+    state = Mutex(State(results: results))
   }
 
   var calls: [(keyword: String, page: Int)] {
@@ -20,7 +20,7 @@ final class FakeRepoSearchRepository: RepoSearchRepository {
   func search(_ keyword: String, page: Int) async throws(RepoSearchError) -> RepoSearchPage {
     let result = state.withLock { state in
       state.calls.append((keyword, page))
-      return state.result
+      return state.results.count > 1 ? state.results.removeFirst() : state.results[0]
     }
     return try result.get()
   }

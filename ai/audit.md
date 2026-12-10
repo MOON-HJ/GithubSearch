@@ -655,3 +655,64 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T13:10:03Z
+**Issue**: 12
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red는 DefaultSearchReposUseCase가 새 요구사항 searchNextPage를 구현하지 않아 컴파일 실패. Green 후 scripts/verify.sh 55개 실행·통과(DomainTests 17, SearchResultFeatureTests 17), 경고 0
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T13:11:02Z
+**Issue**: 12
+**Event**: GATE_RESULT
+**Gate**: 수동 확인
+**Result**: pass
+**Evidence**: 시뮬레이터에서 "Swift" 결과를 끝까지 스크롤하자 다음 페이지가 이어 붙고 목록 끝에 로딩 표시가 보임(ai/work/12/evidence/next-page-loading.png, next-page-appended.png)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T13:13:44Z
+**Issue**: 12
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 사람 요청으로 다음 페이지 로딩 표시를 ProgressView에서 스켈레톤 행 3개로 교체. scripts/verify.sh 55개 실행·통과, 경고 0. 시뮬레이터에서 목록 끝 스켈레톤 표시 후 실제 행으로 바뀜(ai/work/12/evidence/next-page-loading.png 교체)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T13:17:35Z
+**Issue**: 12
+**Event**: GATE_RESULT
+**Gate**: G6 머지 전 셀프리뷰
+**Result**: pass
+**Evidence**: PR #20 CI verify 녹색. review-lens 지적 8건 → review-refuter 반증. 생존 5건(스켈레톤 접근성 라벨 행마다 반복 60, refactor 커밋에 동작 변화 섞임 65, 다음 페이지 실패 후 재시도 경로 없음 45, 페이지 간 중복 미제거 30, 테스트 대기 루프 무한 대기 가능 25), 기각 3건(isLoadingNextPage 경합, firstIndex 비용, 짧은 페이지 뒤 빈 요청 1회). 코멘트 게시는 사람 확인 대기
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T13:22:21Z
+**Issue**: 12
+**Event**: DECISION_RECORDED
+**Decision**: PR #20 셀프리뷰 지적 1(refactor 커밋 동작 변화)·2(스켈레톤 접근성 문구 반복) 반영, 3은 다음 페이지 오류 시 같은 요청을 다시 하는 재시도 버튼 추가로 반영, 4(페이지 간 중복 미제거)·5(테스트 대기 루프 무한 대기)는 트레이드오프로 수용
+**Options**: 지적별 반영/미반영
+**Rejected**: 4 중복 제거(발생 가능성 낮고 요구사항 범위 밖), 5 대기 상한(발생 가능성과 개선 비용 고려)
+**Input Ref**: PR #20 리뷰 코멘트 5건, HUMAN_INPUT 2026-12-10T13:22:21Z
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T13:23:42Z
+**Issue**: 12
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: 리뷰 지적 1·2(스켈레톤 동작 복원, 접근성 문구 하나) 반영, 지적 3은 Red(nextPageState·retryNextPage 미정의 컴파일 실패) 확인 뒤 재시도 버튼 구현. scripts/verify.sh 58개 실행·통과, 경고 0. 재시도 버튼 화면은 시뮬레이터에서 다음 페이지 실패를 재현하지 못해 unverified
+
+---
+
