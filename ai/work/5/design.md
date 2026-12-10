@@ -59,6 +59,7 @@ flowchart TD
 | 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
+- `Data` 모듈 이름은 `Foundation.Data`와 겹치지만 유지함(2026-12-10 사람 결정). 코드에서 `Data.<타입>`처럼 모듈 이름으로 한정하지 않음
 - 패키지 하나에 target을 여럿 두어 Xcode 등록(패키지 참조, scheme 테스트 등록)을 한 번으로 줄임
 
 ### 하네스 영향(구현 전에 필요)
@@ -205,6 +206,8 @@ stateDiagram-v2
 - 사람의 선택: A안. Swift Package 단위 모듈화(설계 문서 코멘트), 패키지 하나에 target 5개(G1 승인, 2026-12-10)
 - 하네스 변경: 하위 이슈 중 첫 번째 `harness` 이슈(패키지 골격과 테스트 등록)로 먼저 머지함(G1 승인)
 - 영향: 모듈 구성 표와 하네스 영향 절 추가, 구성 요소 표의 계층 열을 모듈 열로 바꿈
+- 기능 모듈 분리 재확인(2026-12-10): 과제 규모에서는 분리 비용이 더 클 수 있으나, 단기 구현 효율보다 책임 분리와 의존성 경계를 우선함. `SearchFeature`와 `SearchResultFeature`를 별도 모듈로 두어 컴파일 수준 의존성 제어, 독립 테스트 환경, 확장성을 확보하고, 모듈 간 연결은 Composition Root(`AppContainer`)가 맡음
+  - 받아들인 한계: 화면 이동을 클로저로 간접 연결, 조립 대상 타입의 `public` 노출, 모듈마다 target·scheme 등록 비용
 
 ## 규모 점검
 

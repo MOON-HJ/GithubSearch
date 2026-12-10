@@ -45,6 +45,7 @@ flowchart LR
   - 패키지 target에 일부러 넣은 경고로 빌드가 실패(로컬 패키지 경고 억제가 꺼져 있는지)
   - `Domain` 모듈이 SwiftUI·UIKit·Foundation 네트워크·UserDefaults를 import하지 않음(`grep` 확인)
 - 테스트: 모듈별 스모크 테스트 1개씩(`DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`)
+- 정리: 모듈 표지 파일(`<모듈>Module.swift`)과 스모크 테스트는 골격용임. 그 모듈에 실제 코드와 테스트가 들어오는 이슈(I2~I5)에서 함께 지움
 
 ### I2. feat: 최근 검색어 저장과 관리 규칙
 - 무엇: `Domain`의 `RecentSearch`, `RecentSearchRepository`, `RecentSearchUseCase`(protocol + 구현), `Data`의 `UserDefaultsRecentSearchRepository`
