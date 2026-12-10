@@ -15,7 +15,7 @@ description: 구현이 끝난 이슈 브랜치에 스크린샷·README·도식�
 9. CI는 백그라운드로 기다린다. CI가 실패하면 머지하지 않고 알린다.
 10. 머지 전 셀프리뷰: PR diff(`git diff origin/main...HEAD`)를 렌즈별(correctness, concurrency, test-quality, requirements) `reviewer`로 병렬 검토하고 지적마다 `refuter`로 반증한다. 결과(생존·기각과 이유)를 `GATE_RESULT`로 남긴다.
 11. 리뷰 코멘트: 생존 지적을 보여주고 PR 코멘트로 남길지 묻는다. 승인되면 `gh api repos/<owner>/<repo>/pulls/<n>/reviews`(`event: COMMENT`)로 지적마다 해당 줄에 인라인 코멘트(지적, 실패 시나리오, 제안)를 달고, 리뷰 본문에 기각한 지적과 이유를 적는다. 생존 지적이 없으면 그 사실을 PR 코멘트로 남긴다.
-12. 사람 검토: 반영할 지적을 사람이 고를 때까지 멈춘다. 고른 지적은 `tdd` 규칙대로 Red → Green으로 고치고 지적마다 `fix:` 커밋(본문 첫 줄 `리뷰 지적: <요약>`)을 만든다. `git reset HEAD~1`로 audit 커밋을 풀고, 새 커밋 뒤에 audit 커밋을 다시 만들고, 사람 확인 뒤 `--force-with-lease`로 push한다. PR 본문을 갱신하고 각 코멘트에 커밋 해시를 담아 답글을 단다.
+12. 사람 검토: 반영할 지적을 사람이 고를 때까지 멈춘다. 먼저 `git reset HEAD~1`로 audit 커밋을 푼다. 고른 지적은 `tdd` 규칙대로 Red → Green으로 고치고 지적마다 `fix:` 커밋(본문 첫 줄 `리뷰 지적: <요약>`)을 만든다. 맨 끝에 audit 커밋을 다시 만들고, 사람 확인 뒤 `--force-with-lease`로 push한다. PR 본문을 갱신하고 각 코멘트에 커밋 해시를 담아 답글을 단다.
 13. 머지: CI가 최신 커밋에서 녹색이면 머지 여부를 묻고, 승인되면 G6을 `GATE_RESULT`로 남기고 `gh pr merge <n> --squash`.
 14. G6: CI 녹색, PR 5개 섹션, 도식 또는 생략 이유, PR·이슈 assignee·같은 라벨, 완료 기준 체크, UI 변경 시 스크린샷, README 10개 섹션 유지·명령·경로 일치, 크기 상한 이하, 머지 전 셀프리뷰 코멘트와 사람 검토, 사람 승인.
 15. 러너 멈춤·기다리는 방법은 `tdd`와 같다. subagent가 `status: blocked|failed`를 돌려주면 사람에게 묻고 멈춘다.
