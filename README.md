@@ -40,20 +40,17 @@ Clean Architecture(Repository, UseCase, Presenter)를 로컬 Swift Package `Pack
 ```mermaid
 flowchart TD
   App[GithubSearch 앱 타깃<br/>AppContainer 조립] --> SearchFeature
-  App --> SearchResultFeature
   App --> Data
   App --> DomainImpl
   DomainImpl[DomainImpl<br/>UseCase 구현] --> Domain
-  SearchFeature[SearchFeature<br/>검색 화면] --> Domain
+  SearchFeature[SearchFeature<br/>검색·검색 결과 화면, 썸네일, WebView] --> Domain
   SearchFeature --> DesignSystem
-  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, 썸네일, WebView] --> Domain
-  SearchResultFeature --> DesignSystem
   Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase·Repository protocol]
   DesignSystem[DesignSystem<br/>디자인 토큰]
 ```
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
-- 기능 모듈끼리는 서로 import하지 않고, 화면 사이 연결은 `AppContainer`가 맡음
+- 검색과 검색 결과는 한 기능 모듈(`SearchFeature`)에서 관리함(#24). 결과 화면 생성은 지금처럼 `AppContainer`가 넘기는 클로저로 연결함
 - 접근 제어: 앱 타깃이 쓰는 API만 `public`, 패키지 target 사이에서만 쓰는 것(`DesignTokens` 등)은 `package`, 모듈 안에서만 쓰는 것은 `internal`·`private`
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
@@ -81,11 +78,10 @@ scripts/verify.sh
 
 빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
 
-- 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
+- 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·자동완성 목록 전환·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`로 테스트
-- `SearchResultFeatureTests`: `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도, 가짜 `SearchReposUseCase`로 테스트
+- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·자동완성 목록 전환·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도, 가짜 `SearchReposUseCase`로 테스트
 
 ## 8. AI 활용 개발
 

@@ -66,9 +66,8 @@ flowchart TD
 | 2 | `DomainImpl` | UseCase 구현(`DefaultRecentSearchUseCase`, `DefaultSearchReposUseCase`) | `Domain` | `DomainTests` |
 | 3 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
 | 4 | `DesignSystem` | `DesignTokens` | 없음(SwiftUI) | 없음(상수만 있음) |
-| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
-| 6 | `SearchResultFeature` | `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchResultFeatureTests` |
-| 7 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 6개 모두 | `GithubSearchTests`(조립 스모크) |
+| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
+| 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
 - `Data` 모듈 이름은 `Foundation.Data`와 겹치지만 유지함(2026-12-10 사람 결정). 코드에서 `Data.<타입>`처럼 모듈 이름으로 한정하지 않음
@@ -220,6 +219,7 @@ stateDiagram-v2
 - 영향: 모듈 구성 표와 하네스 영향 절 추가, 구성 요소 표의 계층 열을 모듈 열로 바꿈
 - 기능 모듈 분리 재확인(2026-12-10): 과제 규모에서는 분리 비용이 더 클 수 있으나, 단기 구현 효율보다 책임 분리와 의존성 경계를 우선함. `SearchFeature`와 `SearchResultFeature`를 별도 모듈로 두어 컴파일 수준 의존성 제어, 독립 테스트 환경, 확장성을 확보하고, 모듈 간 연결은 Composition Root(`AppContainer`)가 맡음
   - 받아들인 한계: 화면 이동을 클로저로 간접 연결, 조립 대상 타입의 `public` 노출, 모듈마다 target·scheme 등록 비용
+- 기능 모듈 통합(2026-12-10, #24): 결과 화면에도 검색바와 재검색이 들어가 두 화면이 검색 흐름 하나를 이루므로 `SearchResultFeature`를 `SearchFeature`로 합침(사람 결정, #25 Q1). 위 "기능 모듈 분리 재확인" 결정을 대체함. 결과 화면 생성 클로저 연결은 동작 변경을 피하려고 그대로 둠
 
 ### D7. UseCase 인터페이스와 구현의 모듈 위치
 - A안: 한 모듈(`Domain`)에 두고 "기능 모듈은 구현체를 참조하지 않음" 규칙으로 지킴
