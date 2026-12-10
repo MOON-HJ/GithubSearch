@@ -481,3 +481,54 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T12:14:39Z
+**Issue**: 8
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #16 CI verify 녹색(테스트 24개, 최신 head), PR 5개 섹션·도식·스크린샷 4장, assignee·feature 라벨 일치, #8 완료 기준 체크(스크린샷 경로는 ai/work/8/evidence, PR에 명시), #7 수용 기준(S5~S7 화면 확인) 체크, README 10개 섹션 유지, 파일 수 상한 초과는 사람 예외 승인, 사람 승인
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:16:30Z
+**Issue**: 9
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red는 RepoSearchPage·RepoSearchError·RepoSearchRepository 미정의로 컴파일 실패, Green 후 scripts/verify.sh 32개 실행·통과(DataTests 9, DomainTests 13), 경고 0
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:19:29Z
+**Issue**: 9
+**Event**: GATE_RESULT
+**Gate**: 셀프리뷰(머지 전, 사람 지시)
+**Result**: pass
+**Evidence**: review-lens 지적 5건 → review-refuter 반증. 생존 2건(취소가 .network로 변환: #10 소비처 처리 대상 35, avatar_url null·필수 필드 누락 테스트 공백 40), 반증 3건(422 .network는 plan.md 명세, 강제 언래핑 실패 불가, 스텁 정적 상태는 .serialized 단일 스위트). 반영 여부는 사람 확인 대기
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:23:45Z
+**Issue**: 9
+**Event**: DECISION_RECORDED
+**Decision**: PR #17 리뷰 지적 1(취소를 RepoSearchError.cancelled로 구분), 2(avatar_url null·items 누락 테스트), 4(URL 조립 강제 언래핑 제거) 반영
+**Options**: 2번만, 1·2번, 1·2·4번
+**Rejected**: 422 별도 오류(계획 명세), 스텁 상태 분리(단일 직렬 스위트)
+**Input Ref**: 채팅 "1,2, 4 반영해줘"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T12:23:45Z
+**Issue**: 9
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red는 RepoSearchError.cancelled 미정의로 컴파일 실패(null·items 누락 테스트는 회귀 방지용으로 처음부터 통과), Green 후 scripts/verify.sh 35개 실행·통과(DataTests 12), 경고 0
+
+---
+
