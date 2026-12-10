@@ -60,3 +60,15 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Harness
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/
+ai/current-work
+ai/.last-test.xcresult/
+ai/.last-build.log
+ai/.last-test.log
+DerivedData/
+build/
+*.xcresult
