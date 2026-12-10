@@ -416,3 +416,68 @@
 
 ---
 
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:51:29Z
+**Issue**: 7
+**Event**: DECISION_RECORDED
+**Decision**: 셀프리뷰 3(Sendable)은 Swift 6 언어 모드 유지 상태에서 #8 Presenter 구현 때 채택, 4(동률 정렬)는 발생 가능성이 매우 낮아 별도 처리 없이 트레이드오프 수용
+**Options**: Swift 6 유지·#8에서 Sendable / Swift 5 모드 전환
+**Rejected**: Swift 5 모드 전환
+**Input Ref**: 채팅 "3. 현재 기준이 Swift 5 기준으로…", 질문 답 "Swift 6 유지, #8에서 Sendable"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T11:52:41Z
+**Issue**: 7
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #15 CI verify 녹색(테스트 17개), PR 5개 섹션·도식, assignee·feature 라벨 일치, 완료 기준 중 테스트 항목 체크(수용 기준 항목은 화면 확인이 필요해 #8로 미룸, PR 본문에 이유), UI 변경 없음, README 10개 섹션 유지, 파일 16개(사람 예외 승인), 셀프리뷰 코멘트 4건 처리, 사람 승인
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T11:58:38Z
+**Issue**: 8
+**Event**: DECISION_RECORDED
+**Decision**: 기본 .searchable 대신 커스텀 SearchBar를 화면 상단(큰 제목 아래 List 첫 행)에 둠. SearchBar는 DesignSystem이 아닌 SearchFeature 모듈 내부 타입으로 작성. 변경 파일 20개로 크기 상한(15) 초과를 예외로 허용
+**Options**: SearchFeature에 작성 / 화면 상단 고정 / 둘 다; 예외 진행 / Sendable 이슈 분리
+**Rejected**: SearchBar를 DesignSystem에 둠, Sendable 이슈 분리
+**Input Ref**: 채팅 "검색바를 커스터마이징하여 상단에 표시되도록 구현해줘", "커스텀 컴포넌트는 상단에 작성"(질문 답: 상위 모듈 SearchFeature로), "예외로 진행"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:04:11Z
+**Issue**: 8
+**Event**: DECISION_RECORDED
+**Decision**: 패키지별 OCP를 고려해 접근 제어자를 최소 범위로 설정. 앱 타깃이 쓰는 API만 public, 패키지 target 사이에서만 쓰는 DesignTokens와 테스트용 storageKey는 package, 모듈 내부(SearchRoute, Presenter 상태·동작)는 internal, 구현 상수는 private. 쓰지 않던 key 인자 제거
+**Options**: 사람 지시
+**Rejected**: 없음
+**Input Ref**: 채팅 "패키지별 개방-폐쇄 원칙(OCP)을 고려하고, 외부에 필요한 API만 노출하도록 접근 제어자(public, package, internal, private)를 최소 범위로 설정할 것."
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:11:01Z
+**Issue**: 8
+**Event**: DECISION_RECORDED
+**Decision**: 전체삭제는 확인 팝업(alert, 취소·삭제)을 거친 뒤에만 실행. 확인 상태는 Presenter(isDeleteAllConfirmationPresented, requestDeleteAll, confirmDeleteAll)가 가져 테스트로 검증
+**Options**: 사람 지시
+**Rejected**: 없음
+**Input Ref**: 채팅 "전체삭제 할 때, 확인 팝업 필요"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T12:12:17Z
+**Issue**: 8
+**Event**: DECISION_RECORDED
+**Decision**: 확인 팝업 버튼 색을 취소=secondary(muted), 삭제=primary로 구성. 시스템 alert는 버튼별 tint를 무시해 SearchFeature 내부 커스텀 ConfirmDialog로 교체하고 Presenter에 cancelDeleteAll 추가
+**Options**: 사람 지시
+**Rejected**: 시스템 alert 유지(버튼별 색 지정 불가)
+**Input Ref**: 채팅 "취소버튼 색상은 secondary로 삭제는 primary로 색상 구성"
+
+---
+
