@@ -16,8 +16,6 @@ flowchart TD
   subgraph Kit[Packages/GithubSearchKit]
     subgraph SearchFeature
       SearchView --> SearchPresenter
-    end
-    subgraph SearchResultFeature
       SearchResultView --> SearchResultPresenter
       SearchResultView --> RepoWebView
       SearchResultView --> RepoThumbnail
@@ -131,11 +129,11 @@ stateDiagram-v2
 | 7 | Data | `UserDefaultsRecentSearchRepository` | 구현 | `RecentSearch` 배열을 JSON으로 UserDefaults에 저장 | 앱 재시작 후 유지(S7) | S7 |
 | 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로 변환 | 실제 API 연결 | R2, R3, R6 |
 | 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 최근 검색어 목록, 자동완성 목록, 화면 경로. 검색 실행(공백 무시, 최근 검색어 기록, 결과 경로 추가), 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
-| 10 | SearchResultFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
+| 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView` | SwiftUI View | `NavigationStack`, 입력란(`.searchable`), 최근 검색어·자동완성 목록, 전체 삭제 | 검색 화면 | S1, S5, S6, S8, X1, X2 |
-| 12 | SearchResultFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
-| 13 | SearchResultFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
-| 14 | SearchResultFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
+| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
+| 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
+| 14 | SearchFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
 
