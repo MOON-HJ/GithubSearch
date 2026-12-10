@@ -3,9 +3,19 @@ import SwiftUI
 
 struct RepoSkeletonRows: View {
   let count: Int
+  var accessibilityLabel: String?
 
   var body: some View {
-    ForEach(Self.placeholderRepos(count)) { RepoRow(repo: $0) }
+    ForEach(Array(Self.placeholderRepos(count).enumerated()), id: \.element.id) { index, repo in
+      if let accessibilityLabel {
+        RepoRow(repo: repo)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(accessibilityLabel)
+          .accessibilityHidden(index > 0)
+      } else {
+        RepoRow(repo: repo)
+      }
+    }
   }
 
   private static func placeholderRepos(_ count: Int) -> [GitHubRepo] {

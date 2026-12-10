@@ -40,10 +40,8 @@ public struct SearchResultView: View {
             .task { await presenter.loadNextPageIfNeeded(currentRepo: repo) }
           }
           if presenter.isLoadingNextPage {
-            RepoSkeletonRows(count: Self.nextPageSkeletonRowCount)
+            RepoSkeletonRows(count: Self.nextPageSkeletonRowCount, accessibilityLabel: "다음 결과를 불러오는 중")
               .modifier(SkeletonPulse())
-              .accessibilityElement(children: .ignore)
-              .accessibilityLabel("다음 결과를 불러오는 중")
           }
         } header: {
           Text(totalCountText)
