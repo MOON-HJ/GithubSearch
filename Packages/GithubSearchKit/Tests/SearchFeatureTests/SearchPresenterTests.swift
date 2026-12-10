@@ -120,13 +120,14 @@ struct SearchPresenterTests {
     #expect(sut.query == "swift")
   }
 
-  @Test func suggestionDateIsMonthDotDayDot() {
+  @Test(arguments: [("Asia/Seoul", "03. 09."), ("UTC", "03. 08.")])
+  func suggestionDateIsMonthDotDayDotInGivenTimeZone(timeZone: String, expected: String) {
     let sut = SearchPresenter(
       recentSearchUseCase: FakeRecentSearchUseCase(),
-      timeZone: TimeZone(identifier: "Asia/Seoul")!
+      timeZone: TimeZone(identifier: timeZone)!
     )
-    let search = RecentSearch(keyword: "swift", searchedAt: Date(timeIntervalSince1970: 1_741_478_400))
+    let search = RecentSearch(keyword: "swift", searchedAt: Date(timeIntervalSince1970: 1_741_449_600))
 
-    #expect(sut.dateText(for: search) == "03. 09.")
+    #expect(sut.dateText(for: search) == expected)
   }
 }
