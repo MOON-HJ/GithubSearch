@@ -12,6 +12,8 @@ package enum DesignTokens {
   package enum Spacing {
     package static let xSmall: CGFloat = 4
     package static let small: CGFloat = 8
+    package static let medium: CGFloat = 16
+    package static let large: CGFloat = 32
   }
 
   package enum Radius {

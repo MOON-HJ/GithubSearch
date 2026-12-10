@@ -7,6 +7,7 @@ public final class SearchPresenter {
   var query = ""
   var path: [SearchRoute] = []
   private(set) var recentSearches: [RecentSearch] = []
+  var isDeleteAllConfirmationPresented = false
 
   private let recentSearchUseCase: any RecentSearchUseCase
 
@@ -31,7 +32,16 @@ public final class SearchPresenter {
     reload()
   }
 
-  func deleteAll() {
+  func requestDeleteAll() {
+    isDeleteAllConfirmationPresented = true
+  }
+
+  func cancelDeleteAll() {
+    isDeleteAllConfirmationPresented = false
+  }
+
+  func confirmDeleteAll() {
+    isDeleteAllConfirmationPresented = false
     recentSearchUseCase.deleteAll()
     reload()
   }

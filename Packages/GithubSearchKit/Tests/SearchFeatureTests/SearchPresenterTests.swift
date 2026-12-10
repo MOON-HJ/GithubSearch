@@ -61,11 +61,32 @@ struct SearchPresenterTests {
     #expect(sut.recentSearches.map(\.keyword) == ["kotlin"])
   }
 
-  @Test func deleteAllEmptiesList() {
+  @Test func requestingDeleteAllAsksForConfirmationWithoutDeleting() {
     let sut = SearchPresenter(recentSearchUseCase: FakeRecentSearchUseCase([swift, kotlin]))
 
-    sut.deleteAll()
+    sut.requestDeleteAll()
+
+    #expect(sut.isDeleteAllConfirmationPresented)
+    #expect(sut.recentSearches.map(\.keyword) == ["swift", "kotlin"])
+  }
+
+  @Test func cancellingDeleteAllKeepsList() {
+    let sut = SearchPresenter(recentSearchUseCase: FakeRecentSearchUseCase([swift, kotlin]))
+    sut.requestDeleteAll()
+
+    sut.cancelDeleteAll()
+
+    #expect(!sut.isDeleteAllConfirmationPresented)
+    #expect(sut.recentSearches.map(\.keyword) == ["swift", "kotlin"])
+  }
+
+  @Test func confirmingDeleteAllEmptiesList() {
+    let sut = SearchPresenter(recentSearchUseCase: FakeRecentSearchUseCase([swift, kotlin]))
+    sut.requestDeleteAll()
+
+    sut.confirmDeleteAll()
 
     #expect(sut.recentSearches.isEmpty)
+    #expect(!sut.isDeleteAllConfirmationPresented)
   }
 }

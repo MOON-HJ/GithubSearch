@@ -37,6 +37,16 @@ public struct SearchView<ResultView: View>: View {
       }
     }
     .tint(DesignTokens.Color.primary)
+    .overlay {
+      if presenter.isDeleteAllConfirmationPresented {
+        ConfirmDialog(
+          message: "최근 검색어를 모두 삭제할까요?",
+          confirmTitle: "삭제",
+          onCancel: { presenter.cancelDeleteAll() },
+          onConfirm: { presenter.confirmDeleteAll() }
+        )
+      }
+    }
   }
 
   private var recentSearchSection: some View {
@@ -50,7 +60,7 @@ public struct SearchView<ResultView: View>: View {
       }
       HStack {
         Spacer()
-        Button("전체삭제") { presenter.deleteAll() }
+        Button("전체삭제") { presenter.requestDeleteAll() }
           .font(.footnote)
           .foregroundStyle(DesignTokens.Color.accent)
           .buttonStyle(.borderless)
