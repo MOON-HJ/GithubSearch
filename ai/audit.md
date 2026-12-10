@@ -796,3 +796,34 @@
 
 ---
 
+## Decision Recorded
+**Timestamp**: 2026-12-10T14:22:32Z
+**Issue**: 24
+**Event**: DECISION_RECORDED
+**Decision**: SearchResultFeature를 SearchFeature로 통합해 검색과 검색 결과를 단일 Feature에서 관리(이전 결정 "두 기능 모듈 분리 유지"를 대체)
+**Options**: A DesignSystem으로 SearchBar 이동, B 결과 화면에 SearchBar 복제, C 새 공통 UI 모듈, X 기능 모듈 통합
+**Rejected**: A, B, C
+**Input Ref**: #25 Q1(사람 답변 X)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:23:46Z
+**Issue**: 24
+**Event**: GATE_RESULT
+**Gate**: G4, 수동 확인
+**Result**: pass
+**Evidence**: scripts/verify.sh 번들 4개(GithubSearchTests 1, DomainTests, DataTests, SearchFeatureTests 31) 63개 통과·경고 0. 시뮬레이터에서 최근 검색어 선택 → 결과 목록 → 저장소 WebView 흐름이 통합 전과 같음 확인
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:27:29Z
+**Issue**: 24
+**Event**: GATE_RESULT
+**Gate**: 셀프리뷰 반영
+**Result**: pass
+**Evidence**: PR #26 셀프리뷰 지적 2건(design.md 화면 이동 설명, 구조도·구성 요소 표의 SearchResultFeature)을 문서에 반영, 반증된 1건(기능 모듈 import 금지 규칙)은 유지. CI verify 통과
+
+---
+
