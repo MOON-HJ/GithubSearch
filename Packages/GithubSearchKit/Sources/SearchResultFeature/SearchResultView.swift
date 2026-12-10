@@ -35,11 +35,18 @@ public struct SearchResultView: View {
             } label: {
               RepoRow(repo: repo)
             }
+            .task { await presenter.loadNextPageIfNeeded(currentRepo: repo) }
           }
         } header: {
           Text(totalCountText)
             .font(.footnote)
             .foregroundStyle(DesignTokens.Color.muted)
+        } footer: {
+          if presenter.isLoadingNextPage {
+            ProgressView()
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, DesignTokens.Spacing.medium)
+          }
         }
       }
       .listStyle(.plain)
