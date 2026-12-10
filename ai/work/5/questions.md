@@ -76,3 +76,24 @@
 - 추천 이유: 다음 페이지가 없으면 결과가 30개에서 끊겨 기본 기능 체감에 바로 영향을 줌
 - 답변: A
 - 반영 결과: requirements.md 추가 구현 순서를 기본 → X3·X4 → X1·X2로 명시, plan.md 이슈 순서에 적용 예정
+
+## Q6. UseCase 인터페이스와 구현체를 같은 모듈에 둘까요?
+- 맥락: 지금 `Domain` 모듈 하나에 Entity, Repository protocol, UseCase protocol과 구현체(`DefaultRecentSearchUseCase`)가 함께 있음. 구현체가 `public`이라 기능 모듈이 protocol 대신 구현체를 직접 참조해도 컴파일러가 막지 못함. 구현체를 고치면 `Domain`에 의존하는 `Data`, `SearchFeature`, `SearchResultFeature`가 다시 빌드될 수 있음. 지금 `Domain`에는 파일이 3개뿐이라 옮기는 비용이 가장 낮은 시점임
+- 기다리는 작업: #7 커밋, #8(`SearchPresenter`가 UseCase를 주입받음)
+- 검토 기준별 판단
+  - 증분 빌드·변경 영향도: 구현체 본문만 바뀌어도 `Domain.swiftmodule`이 다시 만들어지면 의존 모듈이 재컴파일될 수 있음. 실제 차이는 측정 필요이며, 지금 규모(빌드 수 초)에서는 체감 이득이 작음
+  - 의존성 역전(DIP): 같은 모듈이면 기능 모듈이 추상(protocol)에만 의존한다는 규칙을 리뷰로만 지킴. Swift `package` 접근 수준은 같은 패키지 안 모든 모듈에 보이므로 해결책이 아님
+  - 인터페이스·구현 독립성: 분리하면 구현체 교체가 인터페이스 모듈을 건드리지 않음
+  - Composition Root 조립: 분리해도 `AppContainer`만 구현 모듈을 import하면 되므로 조립 방식은 그대로임
+  - 복잡도 대비 이점: target 1개와 앱 product 의존 1개가 늘고, 테스트 target과 scheme은 그대로 둘 수 있음
+- 선택지:
+  - [ ] A안: 현행 유지(같은 모듈) + "기능 모듈은 `Default*` 구현체를 참조하지 않음" 규칙
+    - 이점: 변경 없음, 모듈 수 최소 / 한계점: DIP를 컴파일러가 강제하지 못하고, 구현 변경이 모든 의존 모듈에 닿을 수 있음 / 영향도 하
+  - [x] B안: `Domain`을 인터페이스 모듈(`DomainInterface`: Entity, Repository·UseCase protocol, 오류 타입)과 구현 모듈(`Domain`: UseCase 구현)로 분리. `Data`, 기능 모듈은 `DomainInterface`만 의존하고, 앱 타깃(`AppContainer`)만 `Domain`을 import함 **(추천)**
+    - 이점: 기능 모듈이 구현체를 import할 수 없어 DIP를 컴파일러가 강제함. 구현 변경이 `Data`·기능 모듈 재빌드를 일으키지 않음 / 한계점: target 1개 추가, 이름 규칙 정리 필요, 구조 변경이라 design.md 수정과 G1 재승인 필요 / 영향도 중
+  - [ ] C안: UseCase마다 인터페이스·구현 모듈 쌍으로 분리(예: `RecentSearchInterface`/`RecentSearch`)
+    - 이점: 기능 단위 변경 영향이 가장 좁음 / 한계점: UseCase 2개에 모듈 4개 이상, 등록과 보일러플레이트가 크게 늘어 과제 규모에 비해 과함 / 영향도 상
+  - [ ] 기타:
+- 추천 이유: 앞서 "단기 구현 효율보다 책임 분리와 의존성 경계를 우선"하기로 한 결정(D6 재확인)과 맞고, 비용이 가장 낮은 지금 옮기면 DIP를 컴파일러가 지키게 됨. C안의 추가 이득은 UseCase 2개 규모에서 작음
+- 답변: B
+- 반영 결과: design.md 모듈 구성·구조도와 D7에 인터페이스·구현 분리 반영, plan.md I2에 분리 작업 추가. 구조 변경이라 G1 재승인 받음. 이후 설계 코멘트로 이름을 인터페이스 `Domain`, 구현 `DomainImpl`로 정함

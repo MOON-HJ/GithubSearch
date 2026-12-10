@@ -7,11 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A0B0C0D0E0F0000000000022 /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F000000000001D /* Domain */; };
+		A0B0C0D0E0F0000000000022 /* DomainImpl in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F000000000001D /* DomainImpl */; };
 		A0B0C0D0E0F0000000000023 /* Data in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F000000000001E /* Data */; };
 		A0B0C0D0E0F0000000000024 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F000000000001F /* DesignSystem */; };
 		A0B0C0D0E0F0000000000025 /* SearchFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F0000000000020 /* SearchFeature */; };
 		A0B0C0D0E0F0000000000026 /* SearchResultFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F0000000000021 /* SearchResultFeature */; };
+		A0B0C0D0E0F0000000000027 /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = A0B0C0D0E0F0000000000028 /* Domain */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,7 +49,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0B0C0D0E0F0000000000022 /* Domain in Frameworks */,
+				A0B0C0D0E0F0000000000022 /* DomainImpl in Frameworks */,
+				A0B0C0D0E0F0000000000027 /* Domain in Frameworks */,
 				A0B0C0D0E0F0000000000023 /* Data in Frameworks */,
 				A0B0C0D0E0F0000000000024 /* DesignSystem in Frameworks */,
 				A0B0C0D0E0F0000000000025 /* SearchFeature in Frameworks */,
@@ -108,7 +110,8 @@
 			);
 			name = GithubSearch;
 			packageProductDependencies = (
-				A0B0C0D0E0F000000000001D /* Domain */,
+				A0B0C0D0E0F000000000001D /* DomainImpl */,
+				A0B0C0D0E0F0000000000028 /* Domain */,
 				A0B0C0D0E0F000000000001E /* Data */,
 				A0B0C0D0E0F000000000001F /* DesignSystem */,
 				A0B0C0D0E0F0000000000020 /* SearchFeature */,
@@ -398,10 +401,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A0B0C0D0E0F000000000001D /* Domain */ = {
+		A0B0C0D0E0F000000000001D /* DomainImpl */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A0B0C0D0E0F000000000001C /* XCLocalSwiftPackageReference "Packages/GithubSearchKit" */;
-			productName = Domain;
+			productName = DomainImpl;
 		};
 		A0B0C0D0E0F000000000001E /* Data */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -422,6 +425,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A0B0C0D0E0F000000000001C /* XCLocalSwiftPackageReference "Packages/GithubSearchKit" */;
 			productName = SearchResultFeature;
+		};
+		A0B0C0D0E0F0000000000028 /* Domain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A0B0C0D0E0F000000000001C /* XCLocalSwiftPackageReference "Packages/GithubSearchKit" */;
+			productName = Domain;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

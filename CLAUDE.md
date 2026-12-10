@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme `GithubSearch`, 테스트 타깃 `GithubSearchTests`. 기능 코드는 로컬 패키지 `Packages/GithubSearchKit`(target `Domain`, `Data`, `DesignSystem`, `SearchFeature`, `SearchResultFeature`와 각 `<이름>Tests`, `DesignSystem` 제외)에 두고 앱 타깃은 조립만 함. 앱 요구사항은 `req` skill로 받고, 작업 문서는 `ai/work/<id>/`에 둔다.
+iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme `GithubSearch`, 테스트 타깃 `GithubSearchTests`. 기능 코드는 로컬 패키지 `Packages/GithubSearchKit`(target `Domain`, `DomainImpl`, `Data`, `DesignSystem`, `SearchFeature`, `SearchResultFeature`와 각 `<이름>Tests`, `DesignSystem` 제외)에 두고 앱 타깃은 조립만 함. 앱 요구사항은 `req` skill로 받고, 작업 문서는 `ai/work/<id>/`에 둔다.
 
 ## 원칙
 
@@ -31,7 +31,7 @@ iOS 앱 GithubSearch(SwiftUI, 최소 iOS 18, Swift Testing). 앱 타깃·scheme 
 .claude/hooks/                   # log-prompt.sh, log-output.sh, mask.py (audit 자동 기록)
 scripts/verify.sh                # G4 빌드·테스트
 scripts/capture.sh               # 시뮬레이터 스크린샷 → ai/work/<id>/evidence/
-Packages/GithubSearchKit/       # Domain ← Data, Domain·DesignSystem ← SearchFeature·SearchResultFeature. 기능 모듈끼리 import 금지, Domain은 SwiftUI·UIKit·URLSession·UserDefaults 금지
+Packages/GithubSearchKit/       # Domain ← DomainImpl·Data, Domain·DesignSystem ← SearchFeature·SearchResultFeature. DomainImpl은 앱 타깃만 import, 기능 모듈끼리 import 금지, Domain·DomainImpl은 SwiftUI·UIKit·URLSession·UserDefaults 금지
 ai/inputs/                       # 사람이 준 자료 원문(<NN>-<종류>.md, 비밀값 가림)
 ai/current-work                  # 현재 이슈 번호 한 줄(skill이 씀, 커밋 안 함)
 ai/audit.md                      # 저장소 전체 audit 하나

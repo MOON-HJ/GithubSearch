@@ -20,7 +20,10 @@ open GithubSearch.xcodeproj
 
 ## 4. 구현 기능
 
-작성 예정: 첫 기능 이슈 PR
+| # | 기능 | 상태 |
+|---|---|---|
+| 1 | 최근 검색어 규칙: 앞뒤 공백 제거, 대소문자 무시 중복 제거(표시는 마지막 입력 형태), 최신순, 최대 10개, 개별·전체 삭제, 공백 검색어 무시 | 규칙·저장 완료(#7), 화면은 #8 |
+| 2 | 최근 검색어 기기 저장(UserDefaults, 앱 재시작 후 유지) | 저장 완료(#7), 화면은 #8 |
 
 ## 5. 아키텍처
 
@@ -31,15 +34,17 @@ flowchart TD
   App[GithubSearch 앱 타깃<br/>AppContainer 조립] --> SearchFeature
   App --> SearchResultFeature
   App --> Data
+  App --> DomainImpl
+  DomainImpl[DomainImpl<br/>UseCase 구현] --> Domain
   SearchFeature[SearchFeature<br/>검색 화면] --> Domain
   SearchFeature --> DesignSystem
-  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, WebView] --> Domain
+  SearchResultFeature[SearchResultFeature<br/>검색 결과 화면, 썸네일, WebView] --> Domain
   SearchResultFeature --> DesignSystem
-  Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase, Repository protocol]
-  DesignSystem[DesignSystem<br/>디자인 토큰, 썸네일]
+  Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase·Repository protocol]
+  DesignSystem[DesignSystem<br/>디자인 토큰]
 ```
 
-- 의존 방향: 기능 모듈 → Domain ← Data. Domain은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
+- 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
 - 기능 모듈끼리는 서로 import하지 않고, 화면 사이 연결은 `AppContainer`가 맡음
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
@@ -52,7 +57,8 @@ flowchart TD
 | 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
 | 4 | 썸네일 | `AsyncImage`, `RepoThumbnail` View로 분리 | 나중에 로더·캐시를 바꿔도 행 코드는 그대로 |
 | 5 | 결과 표시 | 별도 화면으로 push | 화면별 상태 관리와 테스트 분리 |
-| 6 | 모듈화 | 로컬 패키지 하나에 target 5개 | 의존 경계를 컴파일러가 강제 |
+| 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
+| 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
 
 결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
 
@@ -65,7 +71,9 @@ scripts/verify.sh
 빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
 
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`, `SearchResultFeatureTests`(패키지)
-- 현재는 모듈별 스모크 테스트만 있음. 기능 테스트는 기능 이슈 PR에서 추가
+- `DomainTests`: 최근 검색어 규칙(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트
+- `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인)
+- 기능 모듈 번들은 아직 스모크 테스트만 있음
 
 ## 8. AI 활용 개발
 

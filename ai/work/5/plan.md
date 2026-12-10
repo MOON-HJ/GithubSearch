@@ -48,7 +48,7 @@ flowchart LR
 - 정리: 모듈 표지 파일(`<모듈>Module.swift`)과 스모크 테스트는 골격용임. 그 모듈에 실제 코드와 테스트가 들어오는 이슈(I2~I5)에서 함께 지움
 
 ### I2. feat: 최근 검색어 저장과 관리 규칙
-- 무엇: `Domain`의 `RecentSearch`, `RecentSearchRepository`, `RecentSearchUseCase`(protocol + 구현), `Data`의 `UserDefaultsRecentSearchRepository`
+- 무엇: `DomainImpl` target 추가(D7, 앱 타깃 product 의존 포함), `Domain`의 `RecentSearch`, `RecentSearchRepository`, `RecentSearchUseCase` protocol, `DomainImpl`의 `DefaultRecentSearchUseCase`, `Data`의 `UserDefaultsRecentSearchRepository`
 - 테스트(`DomainTests`)
   - 기록하면 맨 위에 오고 검색 시각이 저장됨
   - 같은 검색어(앞뒤 공백, 대소문자만 다름)를 다시 기록하면 하나만 남고 맨 위로 가며 표시는 마지막 입력 형태
@@ -71,7 +71,7 @@ flowchart LR
 - 수동 확인: 최근 검색어 목록, 삭제 버튼, 전체 삭제, 앱 재실행 후 유지(스크린샷)
 
 ### I4. feat: GitHub 저장소 검색 API 연결
-- 무엇: `Domain`의 `GitHubRepo`, `RepoSearchPage`, `RepoSearchError`, `RepoSearchRepository`, `SearchReposUseCase`(첫 페이지), `Data`의 `GitHubRepoSearchRepository`, `RepoSearchResponseDTO`
+- 무엇: `Domain`의 `GitHubRepo`, `RepoSearchPage`, `RepoSearchError`, `RepoSearchRepository`, `SearchReposUseCase` protocol, `DomainImpl`의 `DefaultSearchReposUseCase`(첫 페이지), `Data`의 `GitHubRepoSearchRepository`, `RepoSearchResponseDTO`
 - 테스트(`DataTests`, `URLProtocol` 스텁)
   - 요청 URL이 `https://api.github.com/search/repositories?q={검색어}&page={페이지}`이고 검색어가 인코딩됨
   - 응답 JSON에서 `total_count`, `name`, `owner.login`, `owner.avatar_url`, `html_url`을 Entity로 변환
@@ -80,7 +80,7 @@ flowchart LR
   - 첫 검색은 1페이지를 요청하고 결과와 전체 개수를 돌려줌
 
 ### I5. feat: 검색 결과 화면
-- 무엇: `SearchResultFeature`의 `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `DesignSystem`의 `RepoThumbnail`, `AppContainer`에서 I3의 임시 화면을 교체
+- 무엇: `SearchResultFeature`의 `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `AppContainer`에서 I3의 임시 화면을 교체
 - 테스트(`SearchResultFeatureTests`, 가짜 `SearchReposUseCase`)
   - 화면이 뜨면 불러오는 중 → 결과 있음, 전체 개수 문자열이 "266,714개 저장소" 형식
   - 결과 0건이면 결과 없음 상태

@@ -1,0 +1,40 @@
+import Foundation
+import Domain
+
+public final class DefaultRecentSearchUseCase: RecentSearchUseCase {
+  public static let maxCount = 10
+
+  private let repository: RecentSearchRepository
+  private let now: () -> Date
+
+  public init(repository: RecentSearchRepository, now: @escaping () -> Date = Date.init) {
+    self.repository = repository
+    self.now = now
+  }
+
+  public func recentSearches() -> [RecentSearch] {
+    Array(repository.load().sorted { $0.searchedAt > $1.searchedAt }.prefix(Self.maxCount))
+  }
+
+  public func record(_ keyword: String) {
+    let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    var searches = recentSearches().filter { !$0.hasSameKeyword(as: trimmed) }
+    searches.insert(RecentSearch(keyword: trimmed, searchedAt: now()), at: 0)
+    repository.save(Array(searches.prefix(Self.maxCount)))
+  }
+
+  public func delete(_ search: RecentSearch) {
+    repository.save(recentSearches().filter { !$0.hasSameKeyword(as: search.keyword) })
+  }
+
+  public func deleteAll() {
+    repository.save([])
+  }
+}
+
+private extension RecentSearch {
+  func hasSameKeyword(as other: String) -> Bool {
+    keyword.caseInsensitiveCompare(other) == .orderedSame
+  }
+}
