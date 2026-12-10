@@ -56,8 +56,15 @@ struct RepoWebView: UIViewRepresentable {
         webView.observe(\.estimatedProgress, options: [.new]) { [progress] webView, _ in
           MainActor.assumeIsolated { progress.wrappedValue = webView.estimatedProgress }
         },
-        webView.observe(\.isLoading, options: [.new]) { [isLoading] webView, _ in
-          MainActor.assumeIsolated { isLoading.wrappedValue = webView.isLoading }
+        webView.observe(\.isLoading, options: [.new]) { [progress, isLoading] webView, _ in
+          MainActor.assumeIsolated {
+            if webView.isLoading {
+              var transaction = Transaction()
+              transaction.disablesAnimations = true
+              withTransaction(transaction) { progress.wrappedValue = 0 }
+            }
+            isLoading.wrappedValue = webView.isLoading
+          }
         },
       ]
     }
