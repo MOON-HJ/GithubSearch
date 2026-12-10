@@ -27,6 +27,7 @@ struct SearchBar: View {
         if !text.isEmpty {
           Button {
             text = ""
+            isFocused = true
           } label: {
             Image(systemName: "xmark.circle.fill")
               .foregroundStyle(DesignTokens.Color.muted)

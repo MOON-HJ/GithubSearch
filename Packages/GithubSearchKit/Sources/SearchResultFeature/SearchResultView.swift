@@ -17,7 +17,7 @@ public struct SearchResultView: View {
       .navigationBarTitleDisplayMode(.inline)
       .task { await presenter.load() }
       .navigationDestination(item: $presenter.selectedRepo) { repo in
-        RepoWebView(url: repo.htmlURL)
+        RepoWebPage(url: repo.htmlURL)
           .navigationTitle(repo.name)
           .navigationBarTitleDisplayMode(.inline)
       }

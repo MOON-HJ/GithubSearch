@@ -746,3 +746,53 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-10T13:56:03Z
+**Issue**: 22
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: scripts/verify.sh 63개 실행·통과, 경고 0. View 동작만 바꿔 새 단위 테스트 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T13:56:03Z
+**Issue**: 22
+**Event**: GATE_RESULT
+**Gate**: 수동 확인
+**Result**: pass
+**Evidence**: 시뮬레이터에서 지우기(✕) 뒤 포커스 유지·이어 입력, 최근 검색어 행 오른쪽 빈 영역 탭으로 검색 결과 이동, WebView 로딩 중 ProgressView 표시 후 사라짐 확인(ai/work/22/evidence/)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:00:17Z
+**Issue**: 22
+**Event**: GATE_RESULT
+**Gate**: 수동 확인
+**Result**: pass
+**Evidence**: 전체삭제 확인을 시스템 alert로 교체. scripts/verify.sh 63개 통과·경고 0. 시뮬레이터에서 alert 표시, 취소 시 목록 유지, 삭제 시 목록 비움 확인(ai/work/22/evidence/delete-all-alert.png)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:03:35Z
+**Issue**: 22
+**Event**: GATE_RESULT
+**Gate**: 수동 확인
+**Result**: pass
+**Evidence**: 사람 요청으로 WebView 로딩 표시를 spinner에서 상단 진행 막대(estimatedProgress)로 변경. scripts/verify.sh 63개 통과·경고 0. 시뮬레이터에서 막대가 차오르다 로딩이 끝나면 사라짐 확인(ai/work/22/evidence/webview-loading.png)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:11:49Z
+**Issue**: 22
+**Event**: GATE_RESULT
+**Gate**: G4, 수동 확인
+**Result**: pass
+**Evidence**: 셀프리뷰 지적 2건 반영(KVO .initial 제거, 로딩 시작 시 progress 0으로 초기화). scripts/verify.sh 63개 통과·경고 0. 시뮬레이터에서 첫 로딩 시 막대가 깜빡임 없이 차오르고, 페이지 안 링크 이동 시 막대가 0부터 다시 차오름 확인
+
+---
+
