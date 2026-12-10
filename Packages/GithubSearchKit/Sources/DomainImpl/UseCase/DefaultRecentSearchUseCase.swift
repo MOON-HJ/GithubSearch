@@ -2,7 +2,7 @@ import Foundation
 import Domain
 
 public final class DefaultRecentSearchUseCase: RecentSearchUseCase {
-  public static let maxCount = 10
+  private static let maxCount = 10
 
   private let repository: RecentSearchRepository
   private let now: @Sendable () -> Date

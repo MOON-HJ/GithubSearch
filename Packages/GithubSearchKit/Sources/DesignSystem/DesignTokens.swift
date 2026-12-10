@@ -1,21 +1,21 @@
 import SwiftUI
 
-public enum DesignTokens {
-  public enum Color {
-    public static let primary = SwiftUI.Color(hex: 0x5F0080)
-    public static let ink = SwiftUI.Color(hex: 0x222222)
-    public static let muted = SwiftUI.Color(hex: 0x999999)
-    public static let surface = SwiftUI.Color(hex: 0xF4F4F4)
-    public static let accent = SwiftUI.Color(hex: 0xFA622F)
+package enum DesignTokens {
+  package enum Color {
+    package static let primary = SwiftUI.Color(hex: 0x5F0080)
+    package static let ink = SwiftUI.Color(hex: 0x222222)
+    package static let muted = SwiftUI.Color(hex: 0x999999)
+    package static let surface = SwiftUI.Color(hex: 0xF4F4F4)
+    package static let accent = SwiftUI.Color(hex: 0xFA622F)
   }
 
-  public enum Spacing {
-    public static let xSmall: CGFloat = 4
-    public static let small: CGFloat = 8
+  package enum Spacing {
+    package static let xSmall: CGFloat = 4
+    package static let small: CGFloat = 8
   }
 
-  public enum Radius {
-    public static let medium: CGFloat = 10
+  package enum Radius {
+    package static let medium: CGFloat = 10
   }
 }
 

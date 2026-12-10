@@ -1,5 +1,4 @@
 import Data
-import Domain
 import DomainImpl
 import SearchFeature
 import SwiftUI

@@ -4,9 +4,9 @@ import Observation
 @MainActor
 @Observable
 public final class SearchPresenter {
-  public var query = ""
-  public var path: [SearchRoute] = []
-  public private(set) var recentSearches: [RecentSearch] = []
+  var query = ""
+  var path: [SearchRoute] = []
+  private(set) var recentSearches: [RecentSearch] = []
 
   private let recentSearchUseCase: any RecentSearchUseCase
 
@@ -15,23 +15,23 @@ public final class SearchPresenter {
     reload()
   }
 
-  public func search() {
+  func search() {
     let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !keyword.isEmpty else { return }
     open(keyword)
   }
 
-  public func select(_ search: RecentSearch) {
+  func select(_ search: RecentSearch) {
     query = search.keyword
     open(search.keyword)
   }
 
-  public func delete(_ search: RecentSearch) {
+  func delete(_ search: RecentSearch) {
     recentSearchUseCase.delete(search)
     reload()
   }
 
-  public func deleteAll() {
+  func deleteAll() {
     recentSearchUseCase.deleteAll()
     reload()
   }
