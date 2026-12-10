@@ -24,6 +24,17 @@ struct SearchResultPresenterTests {
     #expect(useCase.keywords == ["swift"])
   }
 
+  @Test func countWithoutReposShowsEmpty() async {
+    let sut = SearchResultPresenter(
+      keyword: "swift",
+      searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchPage(totalCount: 5, repos: [])))
+    )
+
+    await sut.load()
+
+    #expect(sut.state == .empty)
+  }
+
   @Test func zeroResultsShowsEmpty() async {
     let sut = SearchResultPresenter(
       keyword: "zzzz",
@@ -76,6 +87,34 @@ struct SearchResultPresenterTests {
 
   @Test func loadAfterLoadedDoesNotRequestAgain() async {
     let useCase = FakeSearchReposUseCase(.success(RepoSearchPage(totalCount: 1, repos: [swift])))
+    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    await sut.load()
+
+    await sut.load()
+
+    #expect(useCase.keywords == ["swift"])
+  }
+
+  @Test func loadAfterCancellationRequestsAgain() async {
+    let useCase = FakeSearchReposUseCase(
+      .failure(.cancelled),
+      .success(RepoSearchPage(totalCount: 1, repos: [swift]))
+    )
+    let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
+    await sut.load()
+
+    await sut.load()
+
+    #expect(sut.state == .loaded(totalCountText: "1개 저장소", repos: [swift]))
+    #expect(useCase.keywords == ["swift", "swift"])
+  }
+
+  @Test(arguments: [
+    Result<RepoSearchPage, RepoSearchError>.failure(.network),
+    .success(RepoSearchPage(totalCount: 0, repos: [])),
+  ])
+  func loadAfterFailureOrEmptyDoesNotRequestAgain(result: Result<RepoSearchPage, RepoSearchError>) async {
+    let useCase = FakeSearchReposUseCase(result)
     let sut = SearchResultPresenter(keyword: "swift", searchReposUseCase: useCase)
     await sut.load()
 
