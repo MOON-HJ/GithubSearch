@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: scripts/verify.sh
+        env:
+          SCHEME: GithubSearch
+          EXPECTED_TEST_BUNDLES: GithubSearchTests
