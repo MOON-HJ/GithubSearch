@@ -53,10 +53,10 @@ struct RepoWebView: UIViewRepresentable {
 
     func observe(_ webView: WKWebView) {
       observations = [
-        webView.observe(\.estimatedProgress, options: [.initial, .new]) { [progress] webView, _ in
+        webView.observe(\.estimatedProgress, options: [.new]) { [progress] webView, _ in
           MainActor.assumeIsolated { progress.wrappedValue = webView.estimatedProgress }
         },
-        webView.observe(\.isLoading, options: [.initial, .new]) { [isLoading] webView, _ in
+        webView.observe(\.isLoading, options: [.new]) { [isLoading] webView, _ in
           MainActor.assumeIsolated { isLoading.wrappedValue = webView.isLoading }
         },
       ]
