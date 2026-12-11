@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 struct AppContainer {
   private let searchPresenter: SearchPresenter
+  private let imageLoader = ImageLoader()
 
   init(defaults: UserDefaults = .standard) {
     let recentSearchUseCase = DefaultRecentSearchUseCase(
@@ -19,5 +20,6 @@ struct AppContainer {
 
   func makeSearchView() -> some View {
     SearchView(presenter: searchPresenter)
+      .imageLoader(imageLoader)
   }
 }
