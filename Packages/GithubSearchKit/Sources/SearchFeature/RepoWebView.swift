@@ -37,21 +37,11 @@ struct RepoWebPage: View {
   }
 
   private func failureView(_ failure: RepoWebFailure) -> some View {
-    VStack(spacing: DesignTokens.Spacing.medium) {
-      Text(failure.message)
-        .font(.body)
-        .foregroundStyle(DesignTokens.Color.muted)
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, DesignTokens.Spacing.large)
-      Button("다시 시도") {
-        if let url = loadState.retry() {
-          reloadRequest = RepoWebView.ReloadRequest(url: url)
-        }
+    StateMessageView(message: StateMessage(failure)) {
+      if let url = loadState.retry() {
+        reloadRequest = RepoWebView.ReloadRequest(url: url)
       }
-      .buttonStyle(.borderedProminent)
-      .tint(DesignTokens.Color.primary)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(uiColor: .systemBackground))
   }
 }
@@ -133,15 +123,6 @@ struct RepoWebView: UIViewRepresentable {
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
       loadState.wrappedValue.fail(error)
-    }
-  }
-}
-
-private extension RepoWebFailure {
-  var message: String {
-    switch self {
-    case .connection: "인터넷 연결을 확인한 뒤\n다시 시도해 주세요."
-    case .general: "페이지를 불러오지 못했습니다."
     }
   }
 }
