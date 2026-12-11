@@ -102,4 +102,5 @@ scripts/verify.sh
 
 - 에이전트 규칙: [CLAUDE.md](CLAUDE.md)
 - AI 활용 기록: [ai/audit.md](ai/audit.md)
+- Claude Code 대화 기록(가림 처리): [ai/transcripts/](ai/transcripts/README.md)
 - 작업 문서: `ai/work/<이슈번호>/`
