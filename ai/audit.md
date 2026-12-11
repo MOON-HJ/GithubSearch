@@ -1629,3 +1629,64 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T07:25:23Z
+**Issue**: 50
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #51)
+**Result**: pass
+**Evidence**: review-lens 개인정보·요구사항 지적 없음(실제 값 0건, 가림표 미포함, 템플릿 5개 섹션, 완료 기준 4/4, audit 커밋 마지막). 경미 2건 기각: open() 인코딩 미지정(로컬 UTF-8 전용 실행, 산출물 영향 없음), 자른 뒤 가림(경계 부분 일치 검사 0건)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:25:53Z
+**Issue**: 50
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #51 head eb9cc6b CI verify 녹색, 5개 섹션·Mermaid 도식, assignee·docs 라벨, 완료 기준 4/4(사람 검토 포함), README 링크, 셀프리뷰 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:28:17Z
+**Issue**: 49
+**Event**: DECISION_RECORDED
+**Decision**: 크기 상한(400줄)을 넘는 538줄을 #49 한 PR로 올림(예외)
+**Options**: A 이슈 분할 / B 한 PR 예외 / C CSS 축소
+**Rejected**: A(추천안, PR 2개), C(화면 품질 저하)
+**Input Ref**: Q5 / HUMAN_INPUT "#49 한 PR로 예외"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:28:17Z
+**Issue**: 49
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: node --test 파서 테스트 6개(Red 6개 실패 확인 뒤 구현) 통과. 실제 ai/audit.md 156건 파싱 오류 없음. 로컬 서버에서 Viewer 확인: 156건 표시, 검색·이슈·결과·종류 필터, 모두 펼치기·접기, 순서 전환, 모바일·다크 모드, 콘솔 오류 0. 앱 코드 변경 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:30:38Z
+**Issue**: 49
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 지적 10건, refuter 기준 50 이상 4건 반영: ?src= 스킴 검증 resolveSource(55, Red 확인 뒤 구현, 테스트 7개 통과, 브라우저에서 javascript: 차단 확인), 검색 중 펼침 유지(60), 펼침 표시·focus-visible(50), CLAUDE.md 구조에 docs/(55). 기각: 시간 정렬(25, 역전 2건·날짜 경계 0), 값 안 경계 오탐(35, 실제 0건), CDN 5분 지연(10, Q1 수용), setup-node(15, 러너 인터넷 됨), Pages 미설정(40, PR에 unverified), 테스트 보강(30), status role(35)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:34:00Z
+**Issue**: 49
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #52)
+**Result**: pass
+**Evidence**: review-lens 지적 3건. 반영: 종류를 모두 끄면 전체가 보이던 필터(85, Red 확인 뒤 수정, 테스트 8개 통과, 브라우저에서 0건 확인). 스크린샷 누락(30)은 기준 미달이나 G6 UI 스크린샷 조건이라 ai/work/49/evidence/에 라이트·다크·모바일 캡처 추가. 기각: 5종 밖 Event 값이 숨겨짐(25, 실제 0건, Event 없는 옛 항목은 OTHER로 표시)
+
+---
+
