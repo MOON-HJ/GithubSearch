@@ -140,9 +140,10 @@ stateDiagram-v2
 | 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 포커스, 최근 검색어 목록, 자동완성 목록, 보일 목록(최근 검색어·자동완성·결과) 판정. 검색 실행(공백 무시, 최근 검색어 기록, 결과 Presenter에 검색 요청), 취소, 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
 | 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 현재 검색어의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 새 검색어로 다시 검색(늦은 응답 무시), 다시 시도, 다음 페이지 요청 시점. `SearchPresenter`가 소유 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView`, `SearchBar` | SwiftUI View | `NavigationStack`, 커스텀 검색바(포커스를 Presenter와 동기화), 최근 검색어·자동완성·결과 중 하나 표시, 전체 삭제 | 검색 화면 하나 | S1, S5, S6, S8, X1, X2 |
-| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
+| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시. 오류·결과 없음·다음 페이지 실패는 `StateMessageView`로 그림(#37) | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
 | 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시. 환경값(`\.imageLoader`)의 `ImageLoading`으로 표시 크기에 맞춘 이미지를 받음. 그릴 때 캐시를 동기로 먼저 읽어 행이 다시 만들어져도 자리표시 없이 바로 표시, 불러온 이미지는 URL과 짝지어 보관해 다른 URL 행에 이전 이미지가 보이지 않음(#32, #33) | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
-| 14 | SearchFeature | `RepoWebView`, `RepoWebLoadState` | `UIViewRepresentable`(WKWebView), 값 타입 | 저장소 웹 URL 표시, 불러오기 실패 안내와 다시 시도(실패한 URL, #30) | 요구사항이 WebView를 지정 | R4 |
+| 14 | SearchFeature | `RepoWebView`, `RepoWebLoadState` | `UIViewRepresentable`(WKWebView), 값 타입 | 저장소 웹 URL 표시, 불러오기 실패 안내와 다시 시도(실패한 URL, #30). 다시 시도는 실패 상태에서만 진행(#37) | 요구사항이 WebView를 지정 | R4 |
+| 14-1 | SearchFeature | `StateMessage`, `StateMessageView` | 값 타입, SwiftUI View | 상태별 아이콘·제목·안내·다시 시도 여부와 그 표시(전체 화면·목록 행 두 크기). 결과 화면과 WebView 실패가 같이 씀(#37) | 상태 화면 구성을 한곳에 둠 | R3, R4, R6 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격. 색은 라이트·다크 hex 쌍의 동적 `UIColor`이고 본문·보조·주색은 양쪽 배경에서 대비 4.5:1 이상(#36) | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter, 이미지 로더 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
 | 17 | SearchFeature | `ImageLoading`, `ImageLoader` | protocol + `actor` | URL과 최대 픽셀 크기로 이미지 반환. 캐시 적중이면 네트워크 없이 반환, 같은 키의 진행 중 요청은 하나로 합침, 실패는 캐시하지 않음. 캐시만 동기로 읽는 `cachedImage`도 제공. 기다리던 호출이 취소돼도 진행 중 요청은 끝까지 받아 캐시에 넣음(#32, #33) | 중복 요청 방지와 캐시 사용 순서를 한곳에서 테스트 | R3 |

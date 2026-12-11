@@ -44,6 +44,7 @@ final class SearchResultPresenter {
   }
 
   func retry() async {
+    guard case .failed = state else { return }
     state = .loading
     await load()
   }

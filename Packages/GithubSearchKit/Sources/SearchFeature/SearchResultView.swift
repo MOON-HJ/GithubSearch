@@ -49,52 +49,18 @@ struct SearchResultView: View {
       }
       .listStyle(.plain)
     case .empty:
-      message("검색 결과가 없습니다")
+      StateMessageView(message: .empty)
     case .failed(let failure):
-      VStack(spacing: DesignTokens.Spacing.medium) {
-        message(failure.message)
-        Button("다시 시도") {
-          Task { await presenter.retry() }
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(DesignTokens.Color.primary)
+      StateMessageView(message: StateMessage(failure)) {
+        Task { await presenter.retry() }
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
   private var nextPageRetryRow: some View {
-    VStack(spacing: DesignTokens.Spacing.small) {
-      Text("다음 결과를 불러오지 못했습니다.")
-        .font(.footnote)
-        .foregroundStyle(DesignTokens.Color.muted)
-      Button("다시 시도") {
-        Task { await presenter.retryNextPage() }
-      }
-      .buttonStyle(.bordered)
-      .tint(DesignTokens.Color.primary)
+    StateMessageView(message: .nextPageFailed, size: .row) {
+      Task { await presenter.retryNextPage() }
     }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, DesignTokens.Spacing.medium)
     .listRowSeparator(.hidden)
-  }
-
-  private func message(_ text: String) -> some View {
-    Text(text)
-      .font(.body)
-      .foregroundStyle(DesignTokens.Color.muted)
-      .multilineTextAlignment(.center)
-      .padding(.horizontal, DesignTokens.Spacing.large)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-  }
-}
-
-private extension SearchResultFailure {
-  var message: String {
-    switch self {
-    case .rateLimited: "요청 한도를 넘었습니다.\n잠시 후 다시 시도해 주세요."
-    case .connection: "인터넷 연결을 확인한 뒤\n다시 시도해 주세요."
-    case .general: "검색 결과를 불러오지 못했습니다."
-    }
   }
 }
