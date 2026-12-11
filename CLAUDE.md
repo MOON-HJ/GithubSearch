@@ -35,7 +35,7 @@ Packages/GithubSearchKit/       # Domain ← DomainImpl·Data, Domain·DesignSys
 ai/inputs/                       # 사람이 준 자료 원문(<NN>-<종류>.md, 비밀값 가림)
 ai/current-work                  # 현재 이슈 번호 한 줄(skill이 씀, 커밋 안 함)
 ai/audit.md                      # 저장소 전체 audit 하나
-ai/work/<id>/                    # requirements.md, questions.md, design.md, plan.md, evidence/
+ai/work/<id>/                    # requirements.md, questions.md, design.md, plan.md, evidence/(스크린샷), media/(데모 GIF·MOV)
 README.md                        # 방문자용 7개 섹션. doc-writer만 생성·갱신
 DEVELOPMENT.md                   # 아키텍처·결정·테스트·AI 활용·한계 5개 섹션. doc-writer만 생성·갱신
 docs/                            # GitHub Pages 원본(Audit Viewer). main의 ai/audit.md를 열 때마다 불러옴
