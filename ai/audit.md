@@ -937,6 +937,12 @@
 **Gate**: G6
 **Result**: pass
 **Evidence**: PR #27 CI verify 녹색(head 3f1977d, 테스트 73개), PR 5개 섹션·도식·스크린샷 2장, assignee·feature 라벨 일치, 셀프리뷰 생존 3건 모두 반영과 답글(기각 5건은 리뷰 본문), #25 완료 기준 4개 체크, README 10개 섹션 유지, 크기 상한 초과는 Q7 A안으로 승인, 사람 승인
+**Timestamp**: 2026-12-11T03:54:05Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #29)
+**Result**: pass
+**Evidence**: 렌즈 4개(correctness, concurrency, test-quality, requirements)를 한 reviewer로 검토, 지적 3건. 생존 0건. 기각: 다음 페이지 연결 문제 테스트가 새 코드 없이도 통과(refuter 15, 이슈가 요구한 유지 테스트이고 connectivity를 idle로 바꾸는 회귀를 잡음), timeout이 총 시간이 아닌 유휴 시간 기준(refuter 20, Q1 맥락에 명시하고 사람이 선택), 스크린샷 없음(PR 본문에 unverified로 이미 공개, 반증 생략)
 
 ---
 
@@ -948,6 +954,13 @@
 **Options**: Q1 15·10·30초, Q2 case 하나·두 개·연관값, Q3 7개·2개·전부
 **Rejected**: Q1 B·C, Q2 B·C, Q3 B·C
 **Input Ref**: Q1, Q2, Q3 / HUMAN_INPUT "모두 A안"
+**Timestamp**: 2026-12-11T04:00:02Z
+**Issue**: 30
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A 값 타입 RepoWebLoadState와 전환 메서드(위임 계층 불필요), Q2 A 실패한 URL 다시 불러오기(없으면 저장소 URL), Q3 A 링크 이동 실패도 같은 전체 오류 화면, Q4 A SearchFeature에 연결 문제 URLError 7개 집합을 따로 둠
+**Options**: Q1 값 타입·Presenter·View 안 처리, Q2 실패 URL·저장소 URL·reload(), Q3 전체 오류·첫 실패만·배너, Q4 SearchFeature 중복·Domain 공용·공통 모듈
+**Rejected**: Q1~Q4 B·C
+**Input Ref**: Q1~Q4 / 질문지 파일 답변, HUMAN_INPUT "답변완료"
 
 ---
 
@@ -958,6 +971,12 @@
 **Gate**: G4 Red
 **Result**: pass
 **Evidence**: requestTimesOutAfter15Seconds(timeoutInterval 60), connectivityFailureBecomesConnectivity 7건(.network 반환), connectivityShowsConnectionFailure(.general 표시)가 의도한 이유로 실패. nextPageConnectivityShowsNextPageFailure는 기존 동작 고정용으로 통과
+**Timestamp**: 2026-12-11T04:03:35Z
+**Issue**: 30
+**Event**: GATE_RESULT
+**Gate**: G4 Red
+**Result**: pass
+**Evidence**: RepoWebLoadState 빈 구현에서 finishShowsPage, connectivityFailureShowsConnectionFailure(7건), otherFailureShowsGeneralFailure, webKitFailureShowsGeneralFailure, cancellationIsNotFailure, retryLoadsFailedURL 실패
 
 ---
 
@@ -978,6 +997,23 @@
 **Gate**: tdd 자체 리뷰
 **Result**: pass
 **Evidence**: 렌즈 2개(correctness+concurrency, test-quality+requirements). 지적 2건은 문서 불일치(README 30·31·84·85행, design.md 129·133·155·157행)로 사실 확인만으로 판정 가능해 refuter 생략하고 반영. 코드·테스트 지적 없음(새 테스트 모두 변형 시 실패)
+**Timestamp**: 2026-12-11T04:03:35Z
+**Issue**: 30
+**Event**: GATE_RESULT
+**Gate**: G4 Green
+**Result**: pass
+**Evidence**: verify.sh 82개 실행·통과(SearchFeatureTests 50), 경고 0. 시뮬레이터에서 저장소 선택 시 오류 화면 없이 페이지 표시 확인. 오프라인 실패 화면은 unverified
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T04:03:35Z
+**Issue**: 30
+**Event**: DECISION_RECORDED
+**Decision**: tdd 자체 리뷰 지적 기각 3건, README·설계 문서 갱신 1건 반영
+**Options**: 반영, 기각
+**Rejected**: 재시도 후 취소로만 끝나면 로딩에 머묾(refuter 20, 실패 상태에서는 새 요청을 취소할 앞선 이동이 없음), 실패 URL 키가 없으면 이전 URL로 재시도(12, http(s) 실패에는 키가 항상 있음, 범위 밖), mailto·tel 링크가 오류 화면을 띄움(15, 보통 WebKit 102로 무시됨, 범위 밖)
+**Input Ref**: tdd 자체 리뷰
 
 ---
 
