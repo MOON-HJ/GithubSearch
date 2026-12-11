@@ -37,6 +37,7 @@ ai/current-work                  # 현재 이슈 번호 한 줄(skill이 씀, �
 ai/audit.md                      # 저장소 전체 audit 하나
 ai/work/<id>/                    # requirements.md, questions.md, design.md, plan.md, evidence/
 README.md                        # doc-writer만 생성·갱신(10개 섹션 고정)
+docs/                            # GitHub Pages 원본(Audit Viewer). main의 ai/audit.md를 열 때마다 불러옴
 ```
 
 - `ai/`는 커밋함(`ai/current-work`, `ai/.last-*` 제외). `.gitattributes`에 `ai/audit.md merge=union`
@@ -48,6 +49,7 @@ README.md                        # doc-writer만 생성·갱신(10개 섹션 고
 scripts/verify.sh                                   # G4: build-for-testing(경고=오류) → 시뮬레이터 부팅 → test-without-building → 번들별 실행 수 검사
 DEST="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" scripts/verify.sh   # 기본값: SCHEME=GithubSearch, DEST=iPhone 18 Pro·OS=latest, EXPECTED_TEST_BUNDLES=GithubSearchTests DomainTests DataTests SearchFeatureTests
 scripts/capture.sh <id> <화면이름>                   # 부팅된 시뮬레이터 스크린샷
+node --test "docs/tests/*.test.js"                  # Audit Viewer 파서 테스트(docs/는 GitHub Pages 원본)
 ```
 
 - 단일 테스트(먼저 `build-for-testing` 필요): `xcodebuild test-without-building -scheme GithubSearch -destination "$DEST" -only-testing:<번들>/<TestSuite>/<testFunction>()`(번들 예: `GithubSearchTests`, `DomainTests`)
