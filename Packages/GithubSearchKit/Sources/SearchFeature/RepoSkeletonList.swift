@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 struct RepoSkeletonList: View {
@@ -9,7 +10,7 @@ struct RepoSkeletonList: View {
         RepoSkeletonRows(count: Self.rowCount)
       } header: {
         Text("000,000개 저장소")
-          .font(.footnote)
+          .font(DesignTokens.Font.accessory)
       }
     }
     .listStyle(.plain)
