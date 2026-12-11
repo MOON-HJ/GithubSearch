@@ -39,5 +39,11 @@ struct StateMessageView: View {
     .padding(.horizontal, DesignTokens.Spacing.large)
     .padding(.vertical, size == .row ? DesignTokens.Spacing.medium : 0)
     .frame(maxWidth: .infinity, maxHeight: size == .fullScreen ? .infinity : nil)
+    .onAppear { announce() }
+    .onChange(of: message) { announce() }
+  }
+
+  private func announce() {
+    AccessibilityNotification.Announcement(message.announcement).post()
   }
 }
