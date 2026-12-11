@@ -58,8 +58,34 @@ struct GitHubRepoSearchRepositoryTests {
     }
   }
 
-  @Test func connectionFailureBecomesNetwork() async {
-    StubURLProtocol.stub(.failure(.notConnectedToInternet))
+  @Test func requestTimesOutAfter15Seconds() async throws {
+    StubURLProtocol.stub(.response(statusCode: 200, body: responseJSON))
+
+    _ = try await sut.search("swift", page: 1)
+
+    let request = try #require(StubURLProtocol.requests.first)
+    #expect(request.timeoutInterval == 15)
+  }
+
+  @Test(arguments: [
+    URLError.Code.notConnectedToInternet,
+    .networkConnectionLost,
+    .timedOut,
+    .cannotFindHost,
+    .cannotConnectToHost,
+    .dnsLookupFailed,
+    .dataNotAllowed,
+  ])
+  func connectivityFailureBecomesConnectivity(code: URLError.Code) async {
+    StubURLProtocol.stub(.failure(code))
+
+    await #expect(throws: RepoSearchError.connectivity) {
+      try await sut.search("swift", page: 1)
+    }
+  }
+
+  @Test func otherConnectionFailureBecomesNetwork() async {
+    StubURLProtocol.stub(.failure(.secureConnectionFailed))
 
     await #expect(throws: RepoSearchError.network) {
       try await sut.search("swift", page: 1)

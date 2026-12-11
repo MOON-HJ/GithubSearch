@@ -93,6 +93,7 @@ private extension SearchResultFailure {
   var message: String {
     switch self {
     case .rateLimited: "요청 한도를 넘었습니다.\n잠시 후 다시 시도해 주세요."
+    case .connection: "인터넷 연결을 확인한 뒤\n다시 시도해 주세요."
     case .general: "검색 결과를 불러오지 못했습니다."
     }
   }

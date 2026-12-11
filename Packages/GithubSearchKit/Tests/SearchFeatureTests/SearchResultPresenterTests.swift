@@ -55,6 +55,24 @@ struct SearchResultPresenterTests {
     #expect(sut.state == .failed(.rateLimited))
   }
 
+  @Test func connectivityShowsConnectionFailure() async {
+    let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.failure(.connectivity)))
+
+    await sut.search("swift")
+
+    #expect(sut.state == .failed(.connection))
+  }
+
+  @Test func nextPageConnectivityShowsNextPageFailure() async {
+    let useCase = FakeSearchReposUseCase(.success(Self.firstPage), nextPage: [.failure(.connectivity)])
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+
+    #expect(sut.nextPageState == .failed)
+  }
+
   @Test(arguments: [RepoSearchError.network, .decoding])
   func otherFailureShowsGeneralFailure(error: RepoSearchError) async {
     let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.failure(error)))
