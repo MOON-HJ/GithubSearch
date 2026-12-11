@@ -14,16 +14,16 @@ struct StateMessageView: View {
   var body: some View {
     VStack(spacing: DesignTokens.Spacing.medium) {
       Image(systemName: message.symbol)
-        .font(size == .fullScreen ? .largeTitle : .title3)
+        .font(size == .fullScreen ? DesignTokens.Font.stateIcon : DesignTokens.Font.compactStateIcon)
         .foregroundStyle(DesignTokens.Color.muted)
         .accessibilityHidden(true)
       VStack(spacing: DesignTokens.Spacing.xSmall) {
         Text(message.title)
-          .font(size == .fullScreen ? .headline : .subheadline)
+          .font(size == .fullScreen ? DesignTokens.Font.title : DesignTokens.Font.secondary)
           .foregroundStyle(DesignTokens.Color.ink)
         if let guidance = message.guidance {
           Text(guidance)
-            .font(.subheadline)
+            .font(DesignTokens.Font.secondary)
             .foregroundStyle(DesignTokens.Color.muted)
         }
       }

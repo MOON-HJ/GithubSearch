@@ -1343,3 +1343,54 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T05:58:06Z
+**Issue**: 38
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #42)
+**Result**: pass
+**Evidence**: review-lens 지적 없음, 경미 1건(README 커밋이 기능 커밋 뒤) 기각: pr 단계에서 README를 갱신하는 흐름이고 #36·#37과 같은 순서, squash 머지라 영향 없음. 스크린샷 링크·체크박스·README·design.md·audit 마스킹 확인
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:59:03Z
+**Issue**: 38
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #42 head f949c4f CI verify 녹색, 5개 섹션·도식 생략 이유·기본/가장 큰 글자 스크린샷, assignee·bug 라벨, 완료 기준 2/5 체크(VoiceOver·알림·Dynamic Type 판정은 unverified, PR 본문에 이유), README·design.md 갱신, 58+9줄·파일 8개, 셀프리뷰 지적 없음 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:00:33Z
+**Issue**: 39
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A DesignTokens.Font 역할 상수(값은 현재 Dynamic Type 스타일). Q2 A 섹션 헤더 세 곳 footnote.semibold+보조색. Q3 A .padding(.horizontal)을 Spacing.medium으로. Q4 A 새 단위 테스트 없이 verify.sh와 grep 0건, 값 유지 교체와 헤더 통일 커밋 분리
+**Options**: Q1 A/B 고정 크기/C ViewModifier, Q2 A/B 본문색/C 역할 분리, Q3 A/B 의미 토큰/C 기본값 유지, Q4 A/B 토큰 값 테스트/C verify.sh grep
+**Rejected**: 각 질문 B·C안
+**Input Ref**: Q1~Q4 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:01:38Z
+**Issue**: 39
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Q4 A로 새 테스트 없음. 값 유지 교체 후 verify.sh 118개 통과, 헤더 통일 후 다시 통과·경고 0. SearchFeature 직접 지정 글꼴·토큰 없는 padding grep 0건. 라이트·다크 스크린샷
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:02:19Z
+**Issue**: 39
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 1건, 반영 0건. 기각: 스켈레톤 헤더 보조색 누락(12, List 전체에 redacted placeholder가 적용되어 글자 색이 화면·VoiceOver에 드러나지 않음). 값 동일 교체·grep 0건·미사용 토큰 없음 확인
+
+---
+

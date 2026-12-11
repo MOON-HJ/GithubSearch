@@ -73,6 +73,7 @@ flowchart TD
 | 8 | 검색바 | `.searchable` 대신 `SearchFeature` 안의 커스텀 `SearchBar` | 시안처럼 제목 아래에 두고 취소 버튼·색을 맞춤. `SearchFeature` 안에서만 쓰므로 DesignSystem에 두지 않음 |
 | 9 | 접근 제어 | 필요한 최소 범위(`public`·`package`·`internal`·`private`) | 모듈 밖에 드러나는 API를 줄여 내부 변경이 다른 모듈에 퍼지지 않게 함 |
 | 10 | 색 토큰 | 라이트·다크 hex 쌍을 코드의 동적 `UIColor`로 정의, 라이트 보조색 `#767676`·강조색 `#C4421A`로 조정(#36) | 값을 한 파일에 두고 대비를 테스트로 판정. 디자인 참고 보조·강조색은 흰 배경 대비가 AA 미달 |
+| 11 | 글꼴·여백 토큰 | 글꼴은 역할 상수(`DesignTokens.Font`)로 두고 값은 Dynamic Type 텍스트 스타일 그대로, 섹션 헤더는 `footnote` 굵게와 보조색 하나로(#39) | 같은 역할이 화면마다 다른 값으로 갈리지 않게 함. 고정 pt 크기는 큰 글자 배율이 달라져 버림 |
 
 결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
 

@@ -17,6 +17,18 @@ package enum DesignTokens {
     package static let large: CGFloat = 32
   }
 
+  package enum Font {
+    package static let title = SwiftUI.Font.headline
+    package static let bodyEmphasized = SwiftUI.Font.body.weight(.semibold)
+    package static let secondary = SwiftUI.Font.subheadline
+    package static let caption = SwiftUI.Font.caption
+    package static let accessory = SwiftUI.Font.footnote
+    package static let sectionHeader = SwiftUI.Font.footnote.weight(.semibold)
+    package static let stateIcon = SwiftUI.Font.largeTitle
+    package static let compactStateIcon = SwiftUI.Font.title3
+    package static let smallIcon = SwiftUI.Font.caption2.weight(.semibold)
+  }
+
   package enum Size {
     package static let minTouchTarget: CGFloat = 44
   }

@@ -19,7 +19,7 @@ public struct SearchView: View {
           onCancel: { presenter.cancel() },
           onSubmit: { Task { await presenter.search() } }
         )
-        .padding(.horizontal)
+        .padding(.horizontal, DesignTokens.Spacing.medium)
         .padding(.vertical, DesignTokens.Spacing.small)
         content
       }
@@ -50,7 +50,7 @@ public struct SearchView: View {
       .overlay {
         if presenter.recentSearches.isEmpty {
           Text("최근 검색어가 없습니다")
-            .font(.subheadline)
+            .font(DesignTokens.Font.secondary)
             .foregroundStyle(DesignTokens.Color.muted)
         }
       }
@@ -67,7 +67,7 @@ public struct SearchView: View {
             .foregroundStyle(DesignTokens.Color.ink)
           Spacer()
           Text(presenter.dateText(for: search))
-            .font(.caption)
+            .font(DesignTokens.Font.caption)
             .foregroundStyle(DesignTokens.Color.muted)
         }
       }
@@ -90,7 +90,7 @@ public struct SearchView: View {
           presenter.requestDeleteAll()
         } label: {
           Text("전체삭제")
-            .font(.footnote)
+            .font(DesignTokens.Font.accessory)
             .foregroundStyle(DesignTokens.Color.accent)
             .frame(minWidth: DesignTokens.Size.minTouchTarget, minHeight: DesignTokens.Size.minTouchTarget)
             .contentShape(Rectangle())
@@ -100,8 +100,8 @@ public struct SearchView: View {
       .listRowSeparator(.hidden)
     } header: {
       Text("최근 검색")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(DesignTokens.Color.ink)
+        .font(DesignTokens.Font.sectionHeader)
+        .foregroundStyle(DesignTokens.Color.muted)
     }
   }
 }
@@ -120,7 +120,7 @@ private struct RecentSearchRow: View {
       .buttonStyle(.borderless)
       Button(action: onDelete) {
         Image(systemName: "xmark")
-          .font(.caption2.weight(.semibold))
+          .font(DesignTokens.Font.smallIcon)
           .foregroundStyle(DesignTokens.Color.muted)
           .padding(DesignTokens.Spacing.xSmall)
           .background(DesignTokens.Color.surface, in: Circle())

@@ -43,7 +43,7 @@ struct SearchResultView: View {
           }
         } header: {
           Text(totalCountText)
-            .font(.footnote)
+            .font(DesignTokens.Font.sectionHeader)
             .foregroundStyle(DesignTokens.Color.muted)
         }
       }

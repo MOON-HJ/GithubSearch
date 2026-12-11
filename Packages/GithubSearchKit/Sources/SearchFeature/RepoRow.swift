@@ -10,10 +10,10 @@ struct RepoRow: View {
       RepoThumbnail(url: repo.avatarURL)
       VStack(alignment: .leading, spacing: DesignTokens.Spacing.xSmall) {
         Text(repo.name)
-          .font(.body.weight(.semibold))
+          .font(DesignTokens.Font.bodyEmphasized)
           .foregroundStyle(DesignTokens.Color.ink)
         Text(repo.ownerLogin)
-          .font(.caption)
+          .font(DesignTokens.Font.caption)
           .foregroundStyle(DesignTokens.Color.muted)
       }
     }
