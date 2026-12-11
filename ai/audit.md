@@ -1169,3 +1169,75 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T04:59:44Z
+**Issue**: 33
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #35)
+**Result**: pass
+**Evidence**: review-lens(correctness, concurrency, test-quality, requirements) 지적 없음. 참고로 환경값 기본 로더(ImageLoader.fallback)는 주입을 빠뜨리면 별도 캐시로 동작하나 AppContainer가 주입해 실패 시나리오 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:01:08Z
+**Issue**: 33
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #35 head 86dfa50 CI verify 녹색, 5개 섹션·도식·스크린샷, assignee·feature 라벨, 완료 기준 7/8 체크(즉시 표시·재검색 1개 unverified, PR 본문에 이유), README 갱신, 306줄·파일 6개, 셀프리뷰 지적 없음 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T05:07:21Z
+**Issue**: 36
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A 코드의 동적 UIColor로 라이트·다크 hex 쌍, Q2 A 라이트 보조 #767676·다크 본문 #F2F2F2·보조 #A0A0A0·표면 #1C1C1E·주색 #9B51E0·강조 유지, Q3 A SearchFeatureTests에 대비 테스트
+**Options**: Q1 동적 UIColor·Asset Catalog·시스템 색, Q2 라이트 보조 변경+다크·다크만·작은 글자 본문색, Q3 SearchFeatureTests·DesignSystemTests 신설·테스트 없음
+**Rejected**: Q1~Q3 B·C
+**Input Ref**: Q1~Q3 / 질문지 파일 답변, HUMAN_INPUT "답변완료"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:13:12Z
+**Issue**: 36
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red: DesignTokenContrastTests에서 라이트 보조색·다크 본문/주색 대비, 다크 표면 실패. Green: verify.sh 107개 통과·경고 0. 시뮬레이터 라이트·다크 스크린샷(ai/work/36/evidence/*-after.png)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:14:18Z
+**Issue**: 36
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 5건, 반영 0건. 기각: 강조색 라이트 대비 3.07:1(40, 범위 밖·Q2 강조 유지 결정. 사실이므로 사람에게 처리 방법을 물음), 보조색 on 표면(15, 표면 위 보조색은 아이콘뿐), getRed 반환값 무시(8, 실패 경로 없음), systemBackground·동적 provider(실패 시나리오 없음)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T05:17:40Z
+**Issue**: 36
+**Event**: DECISION_RECORDED
+**Decision**: Q2 보완: 라이트 강조색 #FA622F → #C4421A(흰 배경 5.07:1), 다크 #FA622F 유지, 대비 테스트에 강조색 추가
+**Options**: #36에서 같이 수정, 알려진 한계로 두고 커밋
+**Rejected**: 알려진 한계로 두기
+**Input Ref**: Q2 / HUMAN_INPUT "#36에서 같이 수정"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:23:29Z
+**Issue**: 36
+**Event**: GATE_RESULT
+**Gate**: G4(강조색 보완)
+**Result**: pass
+**Evidence**: 대비 테스트에 강조색 추가, 이전 값 #FA622F에서 라이트 케이스 실패 확인, #C4421A로 verify.sh 107개 통과·경고 0, light-recent-after.png
+
+---
+
