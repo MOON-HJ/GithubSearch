@@ -33,6 +33,7 @@ open GithubSearch.xcodeproj
 | 7 | 다음 페이지 미리 불러오기: 끝에서 5개 전 행이 보이면 요청해 이어 붙임, `min(전체 개수, 1000)` 또는 빈 페이지에서 멈춤, 불러오는 동안 목록 끝 스켈레톤 표시, 실패하면 받은 결과를 유지하고 목록 끝 다시 시도 버튼으로 같은 페이지 재요청 | 완료(#12) |
 | 8 | 최근 검색어 기반 자동완성: 입력값으로 시작하는 최근 검색어를 최신순으로 제안(대소문자 무시), 검색 날짜 `MM. dd.` 표시, 선택 시 검색, 입력을 지우면 최근 검색어 목록으로 복귀 | 완료(#13) |
 | 9 | 검색 화면 하나: 검색바 아래에 최근 검색어·자동완성·결과 중 하나를 표시. 포커스 중 입력이 있고 자동완성이 있으면 자동완성, 검색하면 화면 이동 없이 결과 갱신(이전 검색의 늦은 응답 무시), 취소하면 마지막 검색 결과로 복귀 | 완료(#25) |
+| 10 | 썸네일 로딩: 표시 크기(36pt × 화면 배율)로 줄여 디코딩해 메모리 캐시에 보관, 같은 이미지 동시 요청은 한 번만 받음, 스크롤로 행이 다시 보이거나 재검색해도 캐시된 썸네일을 자리표시 없이 바로 표시 | 완료(#32, #33) |
 
 ## 5. 아키텍처
 
@@ -52,6 +53,7 @@ flowchart TD
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
 - 검색과 검색 결과는 한 기능 모듈(`SearchFeature`, #24)의 한 화면(`SearchView`, #25)에서 보여줌. `SearchPresenter`가 결과를 맡는 `SearchResultPresenter`를 소유함
+- 썸네일: `RepoThumbnail`은 SwiftUI 환경값의 `ImageLoading`만 앎. `AppContainer`가 `ImageLoader`(원본은 `URLSession`·`URLCache`, 디코딩한 이미지는 `LRUImageCache`) 하나를 만들어 넣음(#33)
 - 접근 제어: 앱 타깃이 쓰는 API만 `public`, 패키지 target 사이에서만 쓰는 것(`DesignTokens` 등)은 `package`, 모듈 안에서만 쓰는 것은 `internal`·`private`
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
@@ -62,7 +64,7 @@ flowchart TD
 | 1 | 아키텍처 | Clean Architecture(Repository, UseCase, Presenter), protocol과 생성자 주입 | 계층마다 가짜를 넣어 테스트 |
 | 2 | 최근 검색어 저장 | UserDefaults(JSON) | 최대 10개 소량 데이터 |
 | 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
-| 4 | 썸네일 | `RepoThumbnail` View로 분리, 캐시 정책은 `ImageCaching` protocol과 직접 만든 `LRUImageCache`(30MB·200개 상한, 가장 오래 안 쓴 것부터 버림, 메모리 경고 시 비움, #32) | 행 코드와 캐시 정책을 떼어 바꾸고 테스트함. `NSCache`는 버리는 시점이 정해지지 않아 상한 동작을 테스트로 판정할 수 없음 |
+| 4 | 썸네일 | `ImageLoader`(캐시 우선, 같은 요청 합치기, ImageIO 다운샘플링, #33)와 `RepoThumbnail`의 캐시 동기 조회로 행이 다시 만들어져도 바로 표시. 캐시 정책은 `ImageCaching` protocol과 직접 만든 `LRUImageCache`(30MB·200개 상한, 가장 오래 안 쓴 것부터 버림, 메모리 경고 시 비움, #32) | `AsyncImage`는 이미지를 행의 상태에만 둬 `List`가 행을 다시 만들면 비어 보이고 다시 받음. 로더와 캐시 정책을 떼어 바꾸고 테스트함. `NSCache`는 버리는 시점이 정해지지 않아 상한 동작을 테스트로 판정할 수 없음 |
 | 5 | 결과 표시 | 검색 화면 안에서 목록 전환(#25, 처음엔 별도 화면 push) | 화면 이동 없이 검색어를 바로 고쳐 다시 찾음. 상태 관리·테스트는 Presenter 단위로 분리 |
 | 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
 | 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
@@ -82,7 +84,7 @@ scripts/verify.sh
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환, 연결 문제 `URLError` 변환, 요청 timeout(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도. `LRUImageCache`의 개수·비용 상한, 가장 오래 안 쓴 것부터 버림, 상한보다 큰 이미지 거부, 같은 키 재삽입, 메모리 경고 시 비움
+- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도. `LRUImageCache`의 개수·비용 상한, 가장 오래 안 쓴 것부터 버림, 상한보다 큰 이미지 거부, 같은 키 재삽입, 메모리 경고 시 비움. `ImageLoader`의 같은 URL 동시 요청 1회, 캐시 적중 시 요청 없음, 실패 미캐시와 재요청, 다운샘플링 크기와 비용, 크기별 따로 받기, 해석 실패 오류, 호출 취소 뒤에도 캐시, 가짜 `ImageDataFetching`으로 테스트
 
 ## 8. AI 활용 개발
 

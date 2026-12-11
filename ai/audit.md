@@ -1138,3 +1138,34 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T04:57:04Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #34 head b27d03b CI verify 녹색, 5개 섹션·도식, assignee·feature 라벨, 완료 기준 4개 체크, 화면 변경 없음, README 갱신, 219줄·파일 3개(+테스트 1개), 셀프리뷰 코멘트와 사람 검토(1건 반영), 사람 승인 "CI 녹색이면 머지"
+
+---
+
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:50:01Z
+**Issue**: 33
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red 5개 실패(undecodableDataThrows는 빈 구현과 같은 오류라 통과), Green verify.sh 103개 통과·경고 0. 뮤테이션(진행 중 요청 합치기 제거, 오류 종류 변경, 호출 취소 전파, 키에서 크기 제외)에서 각 테스트 실패 확인 후 원복
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:50:01Z
+**Issue**: 33
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 4건 중 refuter 통과 1건(같은 URL 다른 크기 로더 테스트 누락, 62) 반영. 기각: 디코딩의 actor 점유(10, self 미캡처 클로저라 nonisolated), 동시 요청 테스트 yield 대기(40), displayScale 변경(25, iPhone 전용). 시뮬레이터에서 빠른 스크롤 후 복귀 시 썸네일 유지 확인(ai/work/33/evidence/scroll-return.png)
+
+---
+
