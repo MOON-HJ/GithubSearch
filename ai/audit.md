@@ -1241,3 +1241,54 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T05:28:29Z
+**Issue**: 36
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #40)
+**Result**: pass
+**Evidence**: review-lens(correctness, test-quality, requirements) 지적 없음. 스크린샷 링크 6개 유효, README·design.md 색 값과 코드 일치, audit 마스킹 누락 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:28:57Z
+**Issue**: 36
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #40 head ae344b8 CI verify 녹색, 5개 섹션·도식 생략 이유·전후 스크린샷, assignee·bug 라벨, 완료 기준 2/4 체크(수동 2개 미체크, PR 본문에 이유), README 갱신, 66줄·파일 3개, 셀프리뷰 지적 없음 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T05:31:20Z
+**Issue**: 37
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A 직접 만든 StateMessageView(전체 화면·행 두 크기), Q2 A 상태 7개 아이콘·제목·안내 표, Q3 A 다시 시도 borderedProminent+주색 통일, Q4 A retry는 실패 상태에서만 진행하고 즉시 로딩 전환
+**Options**: Q1 A/B ContentUnavailableView+행 직접/C 전부 ContentUnavailableView, Q2 A/B 검색어 지우기 버튼/C 아이콘 없음, Q3 A/B bordered/C 혼용 유지, Q4 A/B View 플래그/C 디바운스
+**Rejected**: 각 질문 B·C안
+**Input Ref**: Q1~Q4 / HUMAN_INPUT "완료"(questions.md 직접 답변)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:35:28Z
+**Issue**: 37
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red 1: 다시 시도 중복 차단 테스트 4개 실패(빌드 캐시가 패키지를 다시 컴파일하지 않아 이 워크트리 DerivedData 삭제 후 재실행). Red 2: StateMessage 매핑 테스트 4개가 빈 stub에서 실패. Green: verify.sh 115개 통과·경고 0. 빈 상태 라이트·다크 스크린샷
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:35:51Z
+**Issue**: 37
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens(correctness, test-quality, requirements) 지적 없음. 중복 차단은 MainActor에서 guard 직후 동기 전환, async let 테스트는 guard 제거 시 실패, 다시 시도 버튼은 별도 접근성 요소
+
+---
+
