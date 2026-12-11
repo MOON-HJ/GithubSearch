@@ -253,4 +253,39 @@ struct SearchResultPresenterTests {
     #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
     #expect(sut.nextPageState == .idle)
   }
+
+  @Test func searchAgainIgnoresLatePreviousFailure() async {
+    let gate = Gate()
+    let useCase = FakeSearchReposUseCase(.failure(.network), .success(Self.kotlinResult), searchGates: ["swift": gate])
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    let previous = Task { await sut.search("swift") }
+    while useCase.keywords.isEmpty { await Task.yield() }
+
+    await sut.search("kotlin")
+    gate.open()
+    await previous.value
+
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
+  }
+
+  @Test func searchAgainIgnoresLatePreviousNextPageFailure() async {
+    let gate = Gate()
+    let useCase = FakeSearchReposUseCase(
+      .success(Self.firstPage),
+      .success(Self.kotlinResult),
+      nextPage: [.failure(.network)],
+      nextPageGate: gate
+    )
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+    let previous = Task { await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9]) }
+    while useCase.nextPageCalls.isEmpty { await Task.yield() }
+
+    await sut.search("kotlin")
+    gate.open()
+    await previous.value
+
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
+    #expect(sut.nextPageState == .idle)
+  }
 }
