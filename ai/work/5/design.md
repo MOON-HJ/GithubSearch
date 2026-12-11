@@ -136,7 +136,7 @@ stateDiagram-v2
 | 11 | SearchFeature | `SearchView`, `SearchBar` | SwiftUI View | `NavigationStack`, 커스텀 검색바(포커스를 Presenter와 동기화), 최근 검색어·자동완성·결과 중 하나 표시, 전체 삭제 | 검색 화면 하나 | S1, S5, S6, S8, X1, X2 |
 | 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
 | 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
-| 14 | SearchFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
+| 14 | SearchFeature | `RepoWebView`, `RepoWebLoadState` | `UIViewRepresentable`(WKWebView), 값 타입 | 저장소 웹 URL 표시, 불러오기 실패 안내와 다시 시도(실패한 URL, #30) | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
 
@@ -156,7 +156,7 @@ stateDiagram-v2
 | 6 | `UserDefaultsRecentSearchRepository` | `UserDefaults.standard` | `UserDefaults(suiteName:)` 임시 도메인 | 저장 후 새 인스턴스로 읽어 S7 |
 | 7 | `GitHubRepoSearchRepository` | `URLSession` 응답 | `URLProtocol` 스텁 | URL과 쿼리, DTO 변환, 403·429 변환, 연결 문제 `URLError` 변환, timeout 설정 |
 
-- View(`SearchView`, `SearchResultView`, `RepoThumbnail`, `RepoWebView`)는 단위 테스트하지 않고 시뮬레이터 수동 확인과 스크린샷으로 판정함
+- View(`SearchView`, `SearchResultView`, `RepoThumbnail`, `RepoWebView`)는 단위 테스트하지 않고 시뮬레이터 수동 확인과 스크린샷으로 판정함. WebView 불러오기 상태 규칙은 `RepoWebLoadState`로 테스트함(#30)
 
 ## 결정 기록
 
