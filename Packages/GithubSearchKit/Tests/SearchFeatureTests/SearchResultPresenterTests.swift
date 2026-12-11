@@ -218,7 +218,7 @@ struct SearchResultPresenterTests {
     #expect(sut.nextPageState == .idle)
   }
 
-  @Test func searchAgainShowsLoadingAndIgnoresLatePreviousResponse() async {
+  @Test func searchAgainIgnoresLatePreviousResponse() async {
     let gate = Gate()
     let useCase = FakeSearchReposUseCase(.success(Self.firstPage), .success(Self.kotlinResult), searchGates: ["swift": gate])
     let sut = SearchResultPresenter(searchReposUseCase: useCase)
@@ -287,5 +287,27 @@ struct SearchResultPresenterTests {
 
     #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
     #expect(sut.nextPageState == .idle)
+  }
+
+  @Test func searchAgainShowsLoadingAndDropsPreviousResultsWhilePending() async {
+    let gate = Gate()
+    let useCase = FakeSearchReposUseCase(
+      .success(Self.firstPage),
+      .success(Self.kotlinResult),
+      nextPage: [.success(Self.secondPage)],
+      searchGates: ["kotlin": gate]
+    )
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+    let pending = Task { await sut.search("kotlin") }
+    while useCase.keywords.count < 2 { await Task.yield() }
+
+    #expect(sut.state == .loading)
+    await sut.loadNextPageIfNeeded(currentRepo: Self.repos(1...10)[9])
+    #expect(useCase.nextPageCalls.isEmpty)
+
+    gate.open()
+    await pending.value
+    #expect(sut.state == .loaded(totalCountText: "3개 저장소", repos: Self.repos(31...33)))
   }
 }
