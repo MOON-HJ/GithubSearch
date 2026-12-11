@@ -1690,3 +1690,67 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T07:35:26Z
+**Issue**: 49
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #52 head 52a0d23 CI verify 녹색(setup-node·파서 테스트·verify.sh 모두 성공), 5개 섹션·Mermaid 도식·스크린샷, assignee·harness 라벨, 완료 기준 3/5(남은 2개는 머지 뒤 Pages 확인), 크기 상한 예외 Q5, 셀프리뷰 코멘트와 사람 검토, 사람 승인 "CI 녹색이면 머지"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:36:20Z
+**Issue**: 49
+**Event**: GATE_RESULT
+**Gate**: 머지 뒤 Pages 확인
+**Result**: unverified
+**Evidence**: Pages는 이미 main /docs로 설정돼 있었고 이전 빌드는 docs/ 부재로 errored. 머지 뒤 빌드 재요청 → built, https://moon-hj.github.io/GithubSearch/ 200, raw main audit 160건 표시(PR #52 항목 포함). 완료 기준 "Pages 주소에서 열림" pass. "재배포 없이 새 항목 반영"은 이번 머지가 Pages 빌드와 같은 커밋이라 증명이 되지 않아 다음 audit 머지 때 확인(unverified)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:43:42Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: README 구성 변경 전에 harness 이슈로 doc-writer 섹션 표·G6 조건을 먼저 바꿈
+**Options**: A harness 이슈 먼저 / B #53에서 함께 / C 10개 섹션 유지
+**Rejected**: B(한 PR 의도 둘), C(방문자 관점 요구 미충족)
+**Input Ref**: Q1 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:43:42Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: 실제 API로 캡처·녹화, 상태 화면은 재현 가능한 것만, 앱 코드 변경 없음
+**Options**: A 실제 API / B DEBUG fixture 장치 / C 기존 스크린샷 재사용
+**Rejected**: B(과제 범위 대비 과함), C(디자인 변경 전 화면 섞임)
+**Input Ref**: Q2 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:43:42Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: simctl 녹화 → AVFoundation 프레임 → Pillow GIF
+**Options**: A Swift+Pillow / B ffmpeg 설치 / C MOV 링크만
+**Rejected**: B(도구 설치 필요), C(README에서 바로 안 보임)
+**Input Ref**: Q3 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:43:42Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: User Flow Diagram은 HTML·SVG 배치 후 headless Chrome PNG
+**Options**: A HTML→PNG / B Pillow 직접 그림 / C 디자인 도구 수작업
+**Rejected**: B(수정 번거로움), C(재현 불가)
+**Input Ref**: Q4 / HUMAN_INPUT "모두 추천안"
+
+---
+
