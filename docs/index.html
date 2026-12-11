@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GithubSearch Audit Viewer</title>
+  <link rel="stylesheet" href="audit-viewer.css">
+  <script type="module" src="audit-viewer.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Audit Viewer</h1>
+    <p class="source">원본: <a id="source-link" href="#"></a> · <span id="status">불러오는 중…</span>
+      <button type="button" id="reload">다시 불러오기</button></p>
+  </header>
+
+  <section class="controls" aria-label="검색과 필터">
+    <label class="search">검색
+      <input type="search" id="query" placeholder="결정, 근거, 입력 내용…" autocomplete="off">
+    </label>
+    <fieldset class="events">
+      <legend>종류</legend>
+      <div id="event-filters"></div>
+    </fieldset>
+    <label>이슈
+      <select id="issue"><option value="">전체</option></select>
+    </label>
+    <label>게이트 결과
+      <select id="result">
+        <option value="">전체</option>
+        <option value="pass">pass</option>
+        <option value="fail">fail</option>
+        <option value="unverified">unverified</option>
+      </select>
+    </label>
+    <label>순서
+      <select id="order">
+        <option value="desc">최신순</option>
+        <option value="asc">오래된순</option>
+      </select>
+    </label>
+    <div class="bulk">
+      <button type="button" id="expand-all">모두 펼치기</button>
+      <button type="button" id="collapse-all">모두 접기</button>
+    </div>
+  </section>
+
+  <p id="summary" class="summary" aria-live="polite"></p>
+  <main id="timeline"></main>
+</body>
+</html>

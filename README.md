@@ -85,6 +85,8 @@ scripts/verify.sh
 
 빌드(경고 0, 패키지 target 포함) → 시뮬레이터 부팅 → 테스트 실행 → 테스트 번들별 실행 수 확인. CI는 ready PR과 `main` push에서 같은 스크립트를 돌림.
 
+Audit Viewer 파서는 `node --test "docs/tests/*.test.js"`로 따로 테스트하고, CI가 `verify.sh` 앞에서 돌림.
+
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환, 연결 문제 `URLError` 변환, 요청 timeout(`URLProtocol` 스텁, 네트워크 없음)
@@ -101,6 +103,6 @@ scripts/verify.sh
 ## 10. 문서
 
 - 에이전트 규칙: [CLAUDE.md](CLAUDE.md)
-- AI 활용 기록: [ai/audit.md](ai/audit.md)
+- AI 활용 기록: [ai/audit.md](ai/audit.md), 타임라인 Viewer: [moon-hj.github.io/GithubSearch](https://moon-hj.github.io/GithubSearch/)
 - Claude Code 대화 기록(가림 처리): [ai/transcripts/](ai/transcripts/README.md)
 - 작업 문서: `ai/work/<이슈번호>/`
