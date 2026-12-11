@@ -62,7 +62,7 @@ flowchart TD
 | 1 | 아키텍처 | Clean Architecture(Repository, UseCase, Presenter), protocol과 생성자 주입 | 계층마다 가짜를 넣어 테스트 |
 | 2 | 최근 검색어 저장 | UserDefaults(JSON) | 최대 10개 소량 데이터 |
 | 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
-| 4 | 썸네일 | `AsyncImage`, `RepoThumbnail` View로 분리 | 나중에 로더·캐시를 바꿔도 행 코드는 그대로 |
+| 4 | 썸네일 | `RepoThumbnail` View로 분리, 캐시 정책은 `ImageCaching` protocol과 직접 만든 `LRUImageCache`(30MB·200개 상한, 가장 오래 안 쓴 것부터 버림, 메모리 경고 시 비움, #32) | 행 코드와 캐시 정책을 떼어 바꾸고 테스트함. `NSCache`는 버리는 시점이 정해지지 않아 상한 동작을 테스트로 판정할 수 없음 |
 | 5 | 결과 표시 | 검색 화면 안에서 목록 전환(#25, 처음엔 별도 화면 push) | 화면 이동 없이 검색어를 바로 고쳐 다시 찾음. 상태 관리·테스트는 Presenter 단위로 분리 |
 | 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
 | 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
@@ -82,7 +82,7 @@ scripts/verify.sh
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환, 연결 문제 `URLError` 변환, 요청 timeout(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도
+- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도. `LRUImageCache`의 개수·비용 상한, 가장 오래 안 쓴 것부터 버림, 상한보다 큰 이미지 거부, 같은 키 재삽입, 메모리 경고 시 비움
 
 ## 8. AI 활용 개발
 
