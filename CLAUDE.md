@@ -35,8 +35,9 @@ Packages/GithubSearchKit/       # Domain ← DomainImpl·Data, Domain·DesignSys
 ai/inputs/                       # 사람이 준 자료 원문(<NN>-<종류>.md, 비밀값 가림)
 ai/current-work                  # 현재 이슈 번호 한 줄(skill이 씀, 커밋 안 함)
 ai/audit.md                      # 저장소 전체 audit 하나
-ai/work/<id>/                    # requirements.md, questions.md, design.md, plan.md, evidence/
-README.md                        # doc-writer만 생성·갱신(10개 섹션 고정)
+ai/work/<id>/                    # requirements.md, questions.md, design.md, plan.md, evidence/(스크린샷), media/(데모 GIF·MOV)
+README.md                        # 방문자용 7개 섹션. doc-writer만 생성·갱신
+DEVELOPMENT.md                   # 아키텍처·결정·테스트·AI 활용·한계 5개 섹션. doc-writer만 생성·갱신
 docs/                            # GitHub Pages 원본(Audit Viewer). main의 ai/audit.md를 열 때마다 불러옴
 ```
 
@@ -71,7 +72,7 @@ node --test "docs/tests/*.test.js"                  # Audit Viewer 파서 테스
 | 2 | 설계 | `plan` 전반 | `design.md` | 질문지 답변, G1 |
 | 3 | 계획 | `plan` 후반 | `plan.md`, 이슈 | G2와 이슈 발행 |
 | 4 | 구현 | `tdd` | 기능별 커밋, 자체 리뷰 | 막혔을 때만 |
-| 5 | PR·머지 | `pr` | README·도식, PR, 셀프리뷰 코멘트, 머지 | 작업 이유 답변, push·PR 확인, 리뷰 코멘트 검토·반영 선택, 머지 확인 |
+| 5 | PR·머지 | `pr` | README·DEVELOPMENT.md·도식, PR, 셀프리뷰 코멘트, 머지 | 작업 이유 답변, push·PR 확인, 리뷰 코멘트 검토·반영 선택, 머지 확인 |
 
 - 이슈마다 4~5단계 반복. 작은 변경(문구·설정 몇 줄)은 이슈 → `tdd` → `pr`. 버그는 재현 테스트부터. 구조(계층·protocol·의존 방향)가 바뀌면 작아도 설계 단계를 거침
 - 브랜치: `main` 최신에서 `<접두사>/<이슈번호>-<slug>`. 최신화는 `main` 위로 rebase, 머지는 squash
@@ -106,11 +107,11 @@ node --test "docs/tests/*.test.js"                  # Audit Viewer 파서 테스
 ## 커밋·PR 규칙
 
 - 커밋 제목 `<type>: <요약> (#<id>)`, 본문은 왜 바꿨는지 1~3줄. 한 커밋 한 의도
-- 순서: ① md 문서(requirements·questions·design·plan·README) ② 기능별 커밋(구현+테스트, 커밋마다 빌드 유지) ③ 브랜치 마지막에 audit 커밋 하나
+- 순서: ① md 문서(requirements·questions·design·plan·README·DEVELOPMENT) ② 기능별 커밋(구현+테스트, 커밋마다 빌드 유지) ③ 브랜치 마지막에 audit 커밋 하나
 - 리뷰 지적 수정은 기존 커밋을 고치지 않고 `fix:` 커밋 추가, 본문 첫 줄 `리뷰 지적: <요약>`
 - audit 커밋: `ai/audit.md` 하나만 담은 `docs: audit 기록 (#<id>)`를 push 직전 맨 끝에. 다른 커밋에 audit 파일을 넣지 않음. rebase 충돌 시 두 쪽 항목을 모두 남김. push 뒤 커밋을 더하려면 `git reset HEAD~1`로 audit 커밋을 풀고 새 커밋 뒤에 다시 만든 다음, 사람 확인 뒤 `--force-with-lease`
 - PR 본문 5개 섹션(`.github/pull_request_template.md`): 작업내용(`Closes #<id>`), 배경·결정 이유(배경은 사람 답변), 작업해결 방법(도식·읽는 순서·리뷰어가 볼 곳), 결과물(스크린샷), 테스트 실행 결과(`unverified`, 체크 안 한 완료 기준과 이유)
-- 도식: PR "작업해결 방법"과 README "5. 아키텍처"에 Mermaid 코드 블록(노드 10개 안팎, 실제 타입·파일 이름). 설명을 더하지 않는 변경은 "도식 생략: <이유>"
+- 도식: PR "작업해결 방법"과 DEVELOPMENT.md "1. 아키텍처"에 Mermaid 코드 블록(노드 10개 안팎, 실제 타입·파일 이름). 설명을 더하지 않는 변경은 "도식 생략: <이유>"
 - 스크린샷은 브랜치에 커밋하고 커밋 sha로 참조(`blob/<sha>/ai/work/<id>/evidence/<화면>.png?raw=true`). 브랜치 이름 링크는 squash 뒤 깨짐
 
 ## 게이트
@@ -120,7 +121,7 @@ node --test "docs/tests/*.test.js"                  # Audit Viewer 파서 테스
 | 1 | G1 설계 | `plan` 전반 끝 | 이슈 있음, 수용 기준 판정 가능, 열린 질문 0, `design.md`에 구조도·구성 요소 표·테스트 대체 지점·결정별 3안과 사람 선택, 수용 기준마다 담당 구성 요소, 규모 점검 통과 | 사람 |
 | 2 | G2 계획 | `plan` 끝 | G1 통과, 수용 기준이 이슈에 연결, 이슈별 테스트 목록, 크기 상한 이하, 순서·의존 명시 | 사람 |
 | 3 | G4 Green | `tdd` 안 | 이슈 브랜치, 새 테스트가 의도한 이유로 먼저 실패, 빌드 성공·경고 0, 기대 번들마다 1개 이상 실행, 전체 통과 | 자동(`verify.sh`) |
-| 4 | G6 PR | `pr` 끝 | CI 녹색, 머지 전 셀프리뷰 코멘트와 사람 검토, PR 5개 섹션, 도식 또는 생략 이유, PR·이슈 assignee·같은 라벨, 이슈 완료 기준 체크, UI 변경 시 스크린샷, README 10개 섹션·명령·경로 일치, 크기 상한, 사람 승인 | 자동+사람 |
+| 4 | G6 PR | `pr` 끝 | CI 녹색, 머지 전 셀프리뷰 코멘트와 사람 검토, PR 5개 섹션, 도식 또는 생략 이유, PR·이슈 assignee·같은 라벨, 이슈 완료 기준 체크, UI 변경 시 스크린샷, README 7개·DEVELOPMENT.md 5개 섹션·명령·경로 일치, 크기 상한, 사람 승인 | 자동+사람 |
 
 - G4 같은 원인 3회 실패 시 사람 호출. G1 승인 뒤 구조를 바꾸려면 `design.md`를 고치고 G1을 다시 받음
 
