@@ -37,6 +37,7 @@ final class SearchResultPresenter {
       switch error {
       case .cancelled: break
       case .rateLimited: state = .failed(.rateLimited)
+      case .connectivity: state = .failed(.connection)
       case .network, .decoding: state = .failed(.general)
       }
     }

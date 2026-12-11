@@ -4,6 +4,16 @@ import Domain
 public final class GitHubRepoSearchRepository: RepoSearchRepository {
   private static let endpoint = "https://api.github.com/search/repositories"
   private static let rateLimitStatusCodes: Set<Int> = [403, 429]
+  private static let timeoutInterval: TimeInterval = 15
+  private static let connectivityErrorCodes: Set<URLError.Code> = [
+    .notConnectedToInternet,
+    .networkConnectionLost,
+    .timedOut,
+    .cannotFindHost,
+    .cannotConnectToHost,
+    .dnsLookupFailed,
+    .dataNotAllowed,
+  ]
   // URLComponents는 "+"를 인코딩하지 않아 서버가 공백으로 읽으므로 직접 인코딩함.
   private static let queryValueAllowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "+&=?#"))
 
@@ -23,6 +33,8 @@ public final class GitHubRepoSearchRepository: RepoSearchRepository {
       throw .cancelled
     } catch let error as URLError where error.code == .cancelled {
       throw .cancelled
+    } catch let error as URLError where Self.connectivityErrorCodes.contains(error.code) {
+      throw .connectivity
     } catch {
       throw .network
     }
@@ -45,7 +57,7 @@ public final class GitHubRepoSearchRepository: RepoSearchRepository {
       let query = keyword.addingPercentEncoding(withAllowedCharacters: Self.queryValueAllowed),
       let url = URL(string: "\(Self.endpoint)?q=\(query)&page=\(page)")
     else { throw .network }
-    var request = URLRequest(url: url)
+    var request = URLRequest(url: url, timeoutInterval: Self.timeoutInterval)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     return request
   }

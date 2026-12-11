@@ -18,7 +18,9 @@ enum SearchResultState: Equatable {
 enum SearchResultFailure: Equatable {
   /// API 요청 제한(403·429). 잠시 뒤 다시 시도하라고 안내함.
   case rateLimited
-  /// 그 밖의 실패(연결 실패, 실패 응답, 응답 해석 실패).
+  /// 단말의 연결 문제. 연결을 확인한 뒤 다시 시도하라고 안내함.
+  case connection
+  /// 그 밖의 실패(연결 문제가 아닌 연결 실패, 실패 응답, 응답 해석 실패).
   case general
 }
 

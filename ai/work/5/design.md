@@ -126,11 +126,11 @@ stateDiagram-v2
 | 1 | Domain | `RecentSearch` | Entity struct | 검색어와 검색 시각 | 저장, 표시, 자동완성이 같은 데이터를 씀 | S1~S8, X2 |
 | 2 | Domain | `GitHubRepo`, `RepoSearchPage` | Entity struct | 저장소(이름, 소유자 login, 썸네일 URL, 웹 URL)와 한 페이지 결과(전체 개수, 항목) | 화면과 UseCase가 API 형식에 묶이지 않게 함 | R2, R3, R4 |
 | 3 | Domain | `RecentSearchRepository` | protocol | 최근 검색어 목록 읽기와 쓰기 | 저장 방식(UserDefaults)을 Domain에서 떼고, 테스트에서 메모리 구현으로 바꿈 | S5~S7 |
-| 4 | Domain | `RepoSearchRepository` | protocol | 검색어와 페이지로 `RepoSearchPage`를 돌려줌, 실패 시 `RepoSearchError`(요청 제한, 네트워크, 응답 해석) | 네트워크 없이 UseCase를 테스트 | R1~R6, X3 |
+| 4 | Domain | `RepoSearchRepository` | protocol | 검색어와 페이지로 `RepoSearchPage`를 돌려줌, 실패 시 `RepoSearchError`(요청 제한, 연결 문제, 네트워크, 응답 해석) | 네트워크 없이 UseCase를 테스트 | R1~R6, X3 |
 | 5 | Domain, DomainImpl | `RecentSearchUseCase` | protocol(`Domain`) + 구현(`DomainImpl`) | 기록(앞뒤 공백 제거, 대소문자 무시 중복 제거, 맨 위, 최대 10개), 개별·전체 삭제, 최신순 목록, 접두어 제안 | 최근 검색어 규칙(Q2, S2~S6)을 한곳에서 테스트 | S2~S6, S8, S10, X1 |
 | 6 | Domain, DomainImpl | `SearchReposUseCase` | protocol(`Domain`) + 구현(`DomainImpl`) | 첫 페이지 검색, 다음 페이지 요청, 다음 페이지 유무 판정(불러온 개수와 `min(전체 개수, 1000)` 비교), 마지막 페이지 뒤 요청 차단 | 페이지 규칙(X3)을 화면과 떼어 테스트 | R1, R2, X3 |
 | 7 | Data | `UserDefaultsRecentSearchRepository` | 구현 | `RecentSearch` 배열을 JSON으로 UserDefaults에 저장 | 앱 재시작 후 유지(S7) | S7 |
-| 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로 변환 | 실제 API 연결 | R2, R3, R6 |
+| 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로, 오프라인·timeout 등 `URLError` 7종을 연결 문제로 변환, 요청 timeout 15초(#28) | 실제 API 연결 | R2, R3, R6 |
 | 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 포커스, 최근 검색어 목록, 자동완성 목록, 보일 목록(최근 검색어·자동완성·결과) 판정. 검색 실행(공백 무시, 최근 검색어 기록, 결과 Presenter에 검색 요청), 취소, 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
 | 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 현재 검색어의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 새 검색어로 다시 검색(늦은 응답 무시), 다시 시도, 다음 페이지 요청 시점. `SearchPresenter`가 소유 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView`, `SearchBar` | SwiftUI View | `NavigationStack`, 커스텀 검색바(포커스를 Presenter와 동기화), 최근 검색어·자동완성·결과 중 하나 표시, 전체 삭제 | 검색 화면 하나 | S1, S5, S6, S8, X1, X2 |
@@ -152,9 +152,9 @@ stateDiagram-v2
 | 2 | `RecentSearchUseCase` | `Date()` | 고정 시각 클로저 | 최신순 정렬, 날짜 |
 | 3 | `SearchReposUseCase` | `RepoSearchRepository` | 응답을 미리 정한 가짜 | 페이지 이어 붙이기, 1,000개 상한, 마지막 페이지 뒤 요청 차단 |
 | 4 | `SearchPresenter` | `RecentSearchUseCase`, `SearchReposUseCase` | 결과를 미리 정한 가짜 | 검색 실행 때 기록과 결과 요청, 공백 입력 무시, 포커스·입력에 따른 목록 전환, 취소, 최근 검색어 선택·삭제 |
-| 5 | `SearchResultPresenter` | `SearchReposUseCase` | 결과를 미리 정한 가짜 | 상태 전환, 결과 없음, 오류와 요청 제한 표시, 다시 시도, 다음 페이지 |
+| 5 | `SearchResultPresenter` | `SearchReposUseCase` | 결과를 미리 정한 가짜 | 상태 전환, 결과 없음, 오류·요청 제한·연결 문제 표시, 다시 시도, 다음 페이지 |
 | 6 | `UserDefaultsRecentSearchRepository` | `UserDefaults.standard` | `UserDefaults(suiteName:)` 임시 도메인 | 저장 후 새 인스턴스로 읽어 S7 |
-| 7 | `GitHubRepoSearchRepository` | `URLSession` 응답 | `URLProtocol` 스텁 | URL과 쿼리, DTO 변환, 403·429 변환 |
+| 7 | `GitHubRepoSearchRepository` | `URLSession` 응답 | `URLProtocol` 스텁 | URL과 쿼리, DTO 변환, 403·429 변환, 연결 문제 `URLError` 변환, timeout 설정 |
 
 - View(`SearchView`, `SearchResultView`, `RepoThumbnail`, `RepoWebView`)는 단위 테스트하지 않고 시뮬레이터 수동 확인과 스크린샷으로 판정함
 
