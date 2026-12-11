@@ -1754,3 +1754,47 @@
 
 ---
 
+
+## G6 PR 판정 (#55)
+**Timestamp**: 2026-12-11T07:59:22Z
+**Issue**: 54
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #55 CI verify pass(62a267a), 셀프리뷰 생존 2건 반영(4e2a54c, 459f74c)·1건 기각, 이슈 완료 기준 3개 체크, harness 라벨·assignee 일치, 사람 머지 승인
+
+## Q5 결정 기록
+**Timestamp**: 2026-12-11T08:12:38Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: DEVELOPMENT.md 4번은 작업 흐름 중심(단계·사람 개입·검증 장치)
+**Options**: A 흐름 중심 / B 흐름+회고 / C 링크 목록
+**Rejected**: B(회고 문장 필요·분량), C(흐름 파악에 여러 문서 필요)
+**Input Ref**: Q5 / HUMAN_INPUT "모두 추천안"
+
+---
+
+
+## Q6 결정 기록
+**Timestamp**: 2026-12-11T08:12:38Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: DEVELOPMENT.md 5번은 후보 5개 모두 선택·대가·바꿀 조건 한 줄씩
+**Options**: A 5개 모두 / B 사용자 노출 한계만 / C A+사람 추가 항목
+**Rejected**: B(검증 범위 빈틈 누락), C(추가 문장 필요)
+**Input Ref**: Q6 / HUMAN_INPUT "모두 추천안"
+
+---
+
+
+## Q7 결정 기록
+**Timestamp**: 2026-12-11T08:15:02Z
+**Issue**: 53
+**Event**: DECISION_RECORDED
+**Decision**: README 스크린샷은 저장소 상대 경로 유지, doc-writer 문구는 별도 harness 이슈로 수정
+**Options**: A 상대 경로+규칙 수정 이슈 / B 커밋 sha 링크 / C 상대 경로+PR 본문 예외만
+**Rejected**: B(커밋 순서 규칙 충돌, 옛 이미지 고정), C(같은 지적 반복)
+**Input Ref**: Q7 / HUMAN_INPUT "A안(추천)"
+
+---
+
