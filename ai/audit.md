@@ -827,3 +827,106 @@
 
 ---
 
+## Decision Recorded
+**Timestamp**: 2026-12-10T14:58:00Z
+**Issue**: 25
+**Event**: DECISION_RECORDED
+**Decision**: Q2 결과 화면 재검색도 최근 검색어에 저장(A), Q3 결과 화면은 제목 없이 검색바만(A)
+**Options**: Q2 A 저장 / B 저장 안 함 / C 앱 조립 코드에서 저장, Q3 A 검색바만 / B 제목+검색바 / C 내비게이션 바 가운데
+**Rejected**: Q2 B·C, Q3 B·C
+**Input Ref**: Q2, Q3
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T14:59:06Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G4 Red
+**Result**: pass
+**Evidence**: 새 테스트(재검색 결과 교체·공백 무시·최근 검색어 기록·늦은 이전 응답 무시·편집 취소·검색 화면 refresh)가 SearchResultPresenter의 recentSearchUseCase·query·search·cancelEditing과 SearchPresenter.refresh 미정의로 컴파일 실패
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:01:47Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G4 Green
+**Result**: pass
+**Evidence**: verify.sh 빌드 경고 0, 71개 실행·통과(SearchFeatureTests 39). 시뮬레이터 수동 확인: 결과 화면 검색바로 combine→alamofire 재검색 시 화면 전환 없이 갱신, 뒤로 가면 최근 검색어에 alamofire 반영, 편집 중 취소 시 현재 검색어 복원. 증거 ai/work/25/evidence/
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T15:07:31Z
+**Issue**: 25
+**Event**: DECISION_RECORDED
+**Decision**: Q4 A(#25 범위를 넓혀 이 브랜치에서 단일 검색 화면으로 재구현), Q5 A(포커스 중 입력 있고 자동완성 있으면 자동완성, 입력 비면 최근 검색어, 포커스 없으면 검색 뒤 결과·검색 전 최근 검색어, 취소는 포커스만 풀고 직전 결과로), Q6 A(SearchPresenter가 SearchResultPresenter를 자식으로 소유)
+**Options**: Q4 A/B/C, Q5 A/B/C, Q6 A/B/C
+**Rejected**: Q4 B(별도 이슈), C(새 이슈로 재시작); Q5 B(포커스 무관 자동완성), C(overlay 드롭다운); Q6 B(Presenter 합치기), C(View 조율)
+**Input Ref**: Q4, Q5, Q6 (질문지 파일에 직접 답변)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:09:06Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G1 설계(재승인)
+**Result**: pass
+**Evidence**: ai/work/5/design.md 구조도·화면 흐름·구성 요소·테스트 대체 지점·D5 갱신(검색 화면 하나, SearchPresenter가 SearchResultPresenter 소유), 질문지 Q4~Q6 resolved, 사람 승인
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:10:46Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G4 Red(검색 화면 하나)
+**Result**: pass
+**Evidence**: 새 테스트(포커스·입력별 목록 전환, 취소 시 마지막 검색어 복원, 화면 이동 없는 검색·재검색, 늦은 이전 응답 무시)가 SearchPresenter의 searchReposUseCase·isFocused·content·results·cancel과 SearchResultPresenter.search(_:) 미정의로 컴파일 실패
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:13:33Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G4 Green(검색 화면 하나)
+**Result**: pass
+**Evidence**: verify.sh 빌드 경고 0, 70개 실행·통과(SearchFeatureTests 38). 시뮬레이터 수동 확인: 검색 결과가 화면 이동 없이 검색바 아래 표시, 결과에서 포커스 후 입력 시 자동완성 표시, 재검색 시 제자리 갱신, 취소 시 마지막 검색 결과로 복귀, 저장소 선택 뒤 뒤로 가면 결과 유지. 증거 ai/work/25/evidence/focus-autocomplete.png, research-in-place.png
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T15:24:39Z
+**Issue**: 25
+**Event**: DECISION_RECORDED
+**Decision**: Q7 A(크기 상한 초과 580줄을 받아들이고 PR 하나로 냄, 이유를 PR 본문에 적음)
+**Options**: A/B/C
+**Rejected**: B(선행 refactor 이슈 분리), C(PR 안에서 refactor·feat 커밋 분리)
+**Input Ref**: Q7 (채팅 답변 "Q7 A안")
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:27:51Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #27)
+**Result**: pass
+**Evidence**: 렌즈 4개(correctness, concurrency, test-quality, requirements) 지적 8건을 refuter로 반증. 생존 3건(신뢰도 50 이상): 늦은 이전 응답 실패 경로 테스트 없음(85), 재검색 중 로딩·result 초기화 미단언(82), design.md 6행 요약이 push 설계 그대로(70). 기각 5건: 스크롤로 키보드가 내려가면 입력과 결과 불일치(45, Q5 A안이 허용한 불일치의 변형), 첫 페이지 취소 시 로딩 고착(15, 취소 경로 없음), 재검색 뒤 결과 상태 미단언(20, 다른 테스트가 검증), design.md D4 모듈명·테스트 번들 목록(25·30, #24 잔재로 PR diff 밖). concurrency 렌즈 지적 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-10T15:34:59Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G4 Green(리뷰 지적 반영)
+**Result**: pass
+**Evidence**: 늦은 이전 실패 응답(첫 페이지·다음 페이지) 무시 테스트 2개, 재검색 대기 중 로딩·이전 결과 폐기 테스트 1개 추가. catch 안 generation 확인과 result = nil을 지운 변형에서 새 테스트 3개 실패 확인 후 원복. verify.sh 73개 실행·통과, 경고 0. design.md 6행 요약 갱신
+
+---
+

@@ -3,26 +3,37 @@ import Foundation
 import Observation
 
 @MainActor @Observable
-public final class SearchResultPresenter {
-  let keyword: String
+final class SearchResultPresenter {
+  private(set) var keyword = ""
   private(set) var state: SearchResultState = .loading
   private(set) var nextPageState: NextPageLoadState = .idle
   var selectedRepo: GitHubRepo?
   private var result: RepoSearchResult?
+  private var generation = 0
   private let searchReposUseCase: any SearchReposUseCase
   private static let prefetchDistance = 5
 
-  public init(keyword: String, searchReposUseCase: any SearchReposUseCase) {
-    self.keyword = keyword
+  init(searchReposUseCase: any SearchReposUseCase) {
     self.searchReposUseCase = searchReposUseCase
   }
 
-  func load() async {
-    guard state == .loading else { return }
+  func search(_ keyword: String) async {
+    self.keyword = keyword
+    generation += 1
+    result = nil
+    nextPageState = .idle
+    state = .loading
+    await load()
+  }
+
+  private func load() async {
+    let generation = generation
     do {
       let result = try await searchReposUseCase.search(keyword)
+      guard generation == self.generation else { return }
       show(result)
     } catch {
+      guard generation == self.generation else { return }
       switch error {
       case .cancelled: break
       case .rateLimited: state = .failed(.rateLimited)
@@ -52,12 +63,15 @@ public final class SearchResultPresenter {
 
   private func loadNextPage(after result: RepoSearchResult) async {
     guard result.hasNextPage else { return }
+    let generation = generation
     nextPageState = .loading
     do {
       let next = try await searchReposUseCase.searchNextPage(keyword, after: result)
+      guard generation == self.generation else { return }
       nextPageState = .idle
       show(next)
     } catch {
+      guard generation == self.generation else { return }
       nextPageState = error == .cancelled ? .idle : .failed
     }
   }

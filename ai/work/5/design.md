@@ -3,7 +3,7 @@
 - 근거: `requirements.md`(수용 기준 S1~S10, R1~R6, X1~X4), `questions.md`(Q1~Q5 모두 A안, Q6 B안)
 - 규모: 화면 3개(검색 화면, 검색 결과 화면, WebView), 수용 기준 20개
 - 구조: Clean Architecture. Repository, UseCase, Presenter 계층을 두고 계층 사이는 protocol과 생성자 주입으로 연결함(D1)
-- 화면: 검색 화면(입력, 최근 검색어, 자동완성)과 검색 결과 화면(결과 목록, 다음 페이지)을 나누고 결과는 push로 엶(D5)
+- 화면: 검색 화면 하나(입력, 최근 검색어, 자동완성, 결과 목록·다음 페이지)에서 목록을 전환함(D5, #25)
 - 모듈: 로컬 Swift Package 하나(`Packages/GithubSearchKit`)에 계층·기능별 target 6개를 두고, 앱 타깃은 조립만 함(D6). Domain은 인터페이스(`Domain`)와 UseCase 구현(`DomainImpl`)으로 나눔(D7)
 
 ## 구조도
@@ -16,6 +16,8 @@ flowchart TD
   subgraph Kit[Packages/GithubSearchKit]
     subgraph SearchFeature
       SearchView --> SearchPresenter
+      SearchView --> SearchResultView
+      SearchPresenter -->|소유| SearchResultPresenter
       SearchResultView --> SearchResultPresenter
       SearchResultView --> RepoWebView
       SearchResultView --> RepoThumbnail
@@ -47,14 +49,13 @@ flowchart TD
   UserDefaultsRecentSearchRepository -.구현.-> RecentSearchRepository
   GitHubRepoSearchRepository -.구현.-> RepoSearchRepository
   AppContainer -.조립.-> SearchView
-  AppContainer -.조립.-> SearchResultView
   AppContainer -.조립.-> DefaultRecentSearchUseCase
   AppContainer -.조립.-> DefaultSearchReposUseCase
 ```
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. 기능 모듈과 Data는 UseCase 구현(`DomainImpl`)을 import하지 않고, 앱 타깃만 `DomainImpl`을 import함. `Domain`과 `DomainImpl`은 SwiftUI, URLSession, UserDefaults를 import하지 않음
 - 조립: 앱 타깃의 `AppContainer`가 Data 구현체로 UseCase 구현(`DomainImpl`)을 만들고, Presenter와 화면을 만들어 넘김. 테스트는 같은 생성자에 가짜를 넣음
-- 화면 사이 이동: 검색 화면과 결과 화면은 같은 모듈(`SearchFeature`, #24)에 있지만 결과 화면은 지금도 클로저로 연결함. `SearchView`가 결과 화면을 만드는 클로저(`(String) -> some View`)를 받고, `AppContainer`가 그 클로저에 `SearchResultView`를 넣음
+- 검색 화면 하나(#25): 검색과 결과를 `SearchView` 한 화면에서 보여줌. `SearchPresenter`가 `SearchResultPresenter`를 하나 소유하고 검색 때 `search(검색어)`를 부름. `AppContainer`는 `SearchPresenter`에 `RecentSearchUseCase`와 `SearchReposUseCase`를 넘겨 `SearchView` 하나만 조립함
 
 ## 모듈 구성
 
@@ -64,7 +65,7 @@ flowchart TD
 | 2 | `DomainImpl` | UseCase 구현(`DefaultRecentSearchUseCase`, `DefaultSearchReposUseCase`) | `Domain` | `DomainTests` |
 | 3 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
 | 4 | `DesignSystem` | `DesignTokens` | 없음(SwiftUI) | 없음(상수만 있음) |
-| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchRoute`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
+| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchContent`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
 | 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
@@ -92,28 +93,30 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
   state 검색화면 {
-    [*] --> 최근검색어: 입력란 비어 있음
-    최근검색어 --> 자동완성: 입력 시작
-    자동완성 --> 최근검색어: 입력 지움 또는 취소
+    [*] --> 최근검색어: 검색 전
+    최근검색어 --> 자동완성: 포커스 중 입력, 제안 있음
+    자동완성 --> 최근검색어: 입력 지움
+    자동완성 --> 결과: 포커스 해제(취소), 검색한 적 있음
+    결과 --> 자동완성: 포커스, 입력 있음, 제안 있음
+    결과 --> 최근검색어: 포커스, 입력 지움
+    최근검색어 --> 결과: 취소, 검색한 적 있음
+    state 결과 {
+      [*] --> 불러오는중
+      불러오는중 --> 결과있음
+      불러오는중 --> 결과없음
+      불러오는중 --> 오류
+      오류 --> 불러오는중: 다시 시도
+      결과있음 --> 다음페이지: 끝 근처까지 스크롤
+      다음페이지 --> 결과있음
+    }
   }
-  state 결과화면 {
-    [*] --> 불러오는중
-    불러오는중 --> 결과있음
-    불러오는중 --> 결과없음
-    불러오는중 --> 오류
-    오류 --> 불러오는중: 다시 시도
-    결과있음 --> 다음페이지: 끝 근처까지 스크롤
-    다음페이지 --> 결과있음
-  }
-  검색화면 --> 결과화면: search 버튼, 최근 검색어 선택, 자동완성 선택
-  결과화면 --> 검색화면: 뒤로
-  결과화면 --> WebView: 저장소 선택
-  WebView --> 결과화면: 뒤로
+  검색화면 --> WebView: 저장소 선택
+  WebView --> 검색화면: 뒤로
 ```
 
-- 검색 화면 → 결과 화면: `NavigationStack(path:)`과 경로 값 `SearchRoute.results(검색어)`로 이동함. 경로는 `SearchPresenter`가 갖고, 검색 실행 때 추가함
-- 결과 화면 → WebView: `SearchResultPresenter`의 선택된 저장소 값과 `navigationDestination(item:)`으로 이동함. 결과 모듈이 검색 모듈의 경로 타입을 몰라도 됨
-- 결과 화면에서 검색어를 고치려면 뒤로 돌아가 검색 화면에서 입력함(D5의 한계점으로 받아들임)
+- 목록 전환 규칙(#25 Q5): 포커스 중이면 입력이 있고 자동완성 제안이 있을 때 자동완성, 입력이 비면 최근 검색어. 그 밖에는 검색한 적이 있으면 결과, 없으면 최근 검색어. 취소는 포커스를 풀고 입력을 마지막 검색어로 되돌림
+- 검색 실행(search 버튼, 최근 검색어·자동완성 선택): 화면 이동 없이 `SearchResultPresenter.search(검색어)`로 결과를 바꿈. 이전 검색의 늦은 응답은 버림
+- 결과 → WebView: `SearchResultPresenter`의 선택된 저장소 값과 `navigationDestination(item:)`으로 이동함
 - 기본 요구사항 단계의 `자동완성`은 빈 목록이고, X1·X2 이슈에서 채움. `다음페이지`는 X3·X4 이슈에서 추가함
 
 ## 구성 요소
@@ -128,10 +131,10 @@ stateDiagram-v2
 | 6 | Domain, DomainImpl | `SearchReposUseCase` | protocol(`Domain`) + 구현(`DomainImpl`) | 첫 페이지 검색, 다음 페이지 요청, 다음 페이지 유무 판정(불러온 개수와 `min(전체 개수, 1000)` 비교), 마지막 페이지 뒤 요청 차단 | 페이지 규칙(X3)을 화면과 떼어 테스트 | R1, R2, X3 |
 | 7 | Data | `UserDefaultsRecentSearchRepository` | 구현 | `RecentSearch` 배열을 JSON으로 UserDefaults에 저장 | 앱 재시작 후 유지(S7) | S7 |
 | 8 | Data | `GitHubRepoSearchRepository`, `RepoSearchResponseDTO` | 구현 | URL 조립, `URLSession` 호출, DTO 디코딩과 Entity 변환, 403·429를 요청 제한으로 변환 | 실제 API 연결 | R2, R3, R6 |
-| 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 최근 검색어 목록, 자동완성 목록, 화면 경로. 검색 실행(공백 무시, 최근 검색어 기록, 결과 경로 추가), 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
-| 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 검색어 하나의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 다시 시도, 다음 페이지 요청 시점 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
-| 11 | SearchFeature | `SearchView` | SwiftUI View | `NavigationStack`, 입력란(`.searchable`), 최근 검색어·자동완성 목록, 전체 삭제 | 검색 화면 | S1, S5, S6, S8, X1, X2 |
-| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | 결과 화면 | R1~R3, R5, R6, X4 |
+| 9 | SearchFeature | `SearchPresenter` | `@Observable` `@MainActor` class | 입력값, 포커스, 최근 검색어 목록, 자동완성 목록, 보일 목록(최근 검색어·자동완성·결과) 판정. 검색 실행(공백 무시, 최근 검색어 기록, 결과 Presenter에 검색 요청), 취소, 최근 검색어 선택·삭제 | 검색 화면 규칙을 View 없이 테스트 | S1~S10, X1, X2 |
+| 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 현재 검색어의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 새 검색어로 다시 검색(늦은 응답 무시), 다시 시도, 다음 페이지 요청 시점. `SearchPresenter`가 소유 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
+| 11 | SearchFeature | `SearchView`, `SearchBar` | SwiftUI View | `NavigationStack`, 커스텀 검색바(포커스를 Presenter와 동기화), 최근 검색어·자동완성·결과 중 하나 표시, 전체 삭제 | 검색 화면 하나 | S1, S5, S6, S8, X1, X2 |
+| 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
 | 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
 | 14 | SearchFeature | `RepoWebView` | `UIViewRepresentable`(WKWebView) | 저장소 웹 URL 표시 | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
@@ -148,7 +151,7 @@ stateDiagram-v2
 | 1 | `RecentSearchUseCase` | `RecentSearchRepository` | 메모리 구현 | 중복 제거, 최대 10개, 최신순, 삭제, 공백 입력 무시 |
 | 2 | `RecentSearchUseCase` | `Date()` | 고정 시각 클로저 | 최신순 정렬, 날짜 |
 | 3 | `SearchReposUseCase` | `RepoSearchRepository` | 응답을 미리 정한 가짜 | 페이지 이어 붙이기, 1,000개 상한, 마지막 페이지 뒤 요청 차단 |
-| 4 | `SearchPresenter` | `RecentSearchUseCase` | 결과를 미리 정한 가짜 | 검색 실행 때 기록과 결과 경로 추가, 공백 입력 무시, 최근 검색어 선택·삭제 |
+| 4 | `SearchPresenter` | `RecentSearchUseCase`, `SearchReposUseCase` | 결과를 미리 정한 가짜 | 검색 실행 때 기록과 결과 요청, 공백 입력 무시, 포커스·입력에 따른 목록 전환, 취소, 최근 검색어 선택·삭제 |
 | 5 | `SearchResultPresenter` | `SearchReposUseCase` | 결과를 미리 정한 가짜 | 상태 전환, 결과 없음, 오류와 요청 제한 표시, 다시 시도, 다음 페이지 |
 | 6 | `UserDefaultsRecentSearchRepository` | `UserDefaults.standard` | `UserDefaults(suiteName:)` 임시 도메인 | 저장 후 새 인스턴스로 읽어 S7 |
 | 7 | `GitHubRepoSearchRepository` | `URLSession` 응답 | `URLProtocol` 스텁 | URL과 쿼리, DTO 변환, 403·429 변환 |
@@ -204,6 +207,7 @@ stateDiagram-v2
   - 이점: 구현이 단순함 / 한계점: 검색 흐름이 끊김
 - 사람의 선택: B - 검색 화면과 검색 결과 화면의 책임을 명확하게 분리하여 화면별 상태 관리, 테스트 용이성 및 유지보수성을 확보
 - 영향: `SearchResultPresenter`와 `SearchResultView`를 따로 두고 `NavigationStack` 경로로 이동함. 예시 화면과 달리 결과 화면에서 검색어를 고치려면 뒤로 가야 함
+- 검색 화면 하나로 변경(2026-12-11, #25): 결과에서 검색어를 바로 고쳐 다시 찾도록 검색과 결과를 한 화면에 두고, 포커스 중 자동완성이 있으면 보여줌(사람 요청, #25 Q4~Q6 A안). 위 B안을 대체함. 책임 분리는 Presenter 단위로 유지함: `SearchPresenter`가 입력·목록 전환·최근 검색어 기록을, 소유한 `SearchResultPresenter`가 결과·페이지를 맡음. `SearchRoute`와 결과 화면 생성 클로저는 없앰
 
 ### D6. 모듈화 단위
 - A안: 로컬 패키지 하나(`GithubSearchKit`)에 계층·기능별 target 5개

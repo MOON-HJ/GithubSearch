@@ -6,9 +6,9 @@ GitHub 저장소 검색 iOS 앱. 검색어를 입력하면 GitHub 검색 API로 
 
 ## 2. 데모
 
-| 검색 화면 | 자동완성 | 검색 결과 | 결과 없음 | 저장소 페이지 | 다음 페이지 로딩 |
-|---|---|---|---|---|---|
-| <img src="ai/work/8/evidence/search-recent.png" width="240"> | <img src="ai/work/13/evidence/autocomplete.png" width="240"> | <img src="ai/work/10/evidence/result-list.png" width="240"> | <img src="ai/work/10/evidence/result-empty.png" width="240"> | <img src="ai/work/11/evidence/repo-webview.png" width="240"> | <img src="ai/work/12/evidence/next-page-loading.png" width="240"> |
+| 검색 화면 | 자동완성 | 검색 결과 | 결과 없음 | 저장소 페이지 | 다음 페이지 로딩 | 포커스 중 자동완성 | 제자리 재검색 |
+|---|---|---|---|---|---|---|---|
+| <img src="ai/work/8/evidence/search-recent.png" width="240"> | <img src="ai/work/13/evidence/autocomplete.png" width="240"> | <img src="ai/work/10/evidence/result-list.png" width="240"> | <img src="ai/work/10/evidence/result-empty.png" width="240"> | <img src="ai/work/11/evidence/repo-webview.png" width="240"> | <img src="ai/work/12/evidence/next-page-loading.png" width="240"> | <img src="ai/work/25/evidence/focus-autocomplete.png" width="240"> | <img src="ai/work/25/evidence/research-in-place.png" width="240"> |
 
 ## 3. 요구 환경과 실행 방법
 
@@ -32,6 +32,7 @@ open GithubSearch.xcodeproj
 | 6 | 저장소 선택 시 앱 안 WebView로 저장소 페이지 열기, 불러오는 동안 로딩 표시, 뒤로 가면 목록 위치 유지 | 완료(#11, #22) |
 | 7 | 다음 페이지 미리 불러오기: 끝에서 5개 전 행이 보이면 요청해 이어 붙임, `min(전체 개수, 1000)` 또는 빈 페이지에서 멈춤, 불러오는 동안 목록 끝 스켈레톤 표시, 실패하면 받은 결과를 유지하고 목록 끝 다시 시도 버튼으로 같은 페이지 재요청 | 완료(#12) |
 | 8 | 최근 검색어 기반 자동완성: 입력값으로 시작하는 최근 검색어를 최신순으로 제안(대소문자 무시), 검색 날짜 `MM. dd.` 표시, 선택 시 검색, 입력을 지우면 최근 검색어 목록으로 복귀 | 완료(#13) |
+| 9 | 검색 화면 하나: 검색바 아래에 최근 검색어·자동완성·결과 중 하나를 표시. 포커스 중 입력이 있고 자동완성이 있으면 자동완성, 검색하면 화면 이동 없이 결과 갱신(이전 검색의 늦은 응답 무시), 취소하면 마지막 검색 결과로 복귀 | 완료(#25) |
 
 ## 5. 아키텍처
 
@@ -43,14 +44,14 @@ flowchart TD
   App --> Data
   App --> DomainImpl
   DomainImpl[DomainImpl<br/>UseCase 구현] --> Domain
-  SearchFeature[SearchFeature<br/>검색·검색 결과 화면, 썸네일, WebView] --> Domain
+  SearchFeature[SearchFeature<br/>검색 화면(최근 검색어·자동완성·결과), 썸네일, WebView] --> Domain
   SearchFeature --> DesignSystem
   Data[Data<br/>Repository 구현, API] --> Domain[Domain<br/>Entity, UseCase·Repository protocol]
   DesignSystem[DesignSystem<br/>디자인 토큰]
 ```
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. UseCase 구현(`DomainImpl`)은 앱 타깃만 import함. Domain·DomainImpl은 SwiftUI, URLSession, UserDefaults를 쓰지 않음
-- 검색과 검색 결과는 한 기능 모듈(`SearchFeature`)에서 관리함(#24). 결과 화면 생성은 지금처럼 `AppContainer`가 넘기는 클로저로 연결함
+- 검색과 검색 결과는 한 기능 모듈(`SearchFeature`, #24)의 한 화면(`SearchView`, #25)에서 보여줌. `SearchPresenter`가 결과를 맡는 `SearchResultPresenter`를 소유함
 - 접근 제어: 앱 타깃이 쓰는 API만 `public`, 패키지 target 사이에서만 쓰는 것(`DesignTokens` 등)은 `package`, 모듈 안에서만 쓰는 것은 `internal`·`private`
 - 설계 문서: [`ai/work/5/design.md`](ai/work/5/design.md)
 
@@ -62,10 +63,10 @@ flowchart TD
 | 2 | 최근 검색어 저장 | UserDefaults(JSON) | 최대 10개 소량 데이터 |
 | 3 | WebView | `WKWebView`를 감싸 push | iOS 18 호환, 앱 안 내비게이션 유지 |
 | 4 | 썸네일 | `AsyncImage`, `RepoThumbnail` View로 분리 | 나중에 로더·캐시를 바꿔도 행 코드는 그대로 |
-| 5 | 결과 표시 | 별도 화면으로 push | 화면별 상태 관리와 테스트 분리 |
+| 5 | 결과 표시 | 검색 화면 안에서 목록 전환(#25, 처음엔 별도 화면 push) | 화면 이동 없이 검색어를 바로 고쳐 다시 찾음. 상태 관리·테스트는 Presenter 단위로 분리 |
 | 6 | 모듈화 | 로컬 패키지 하나에 target 6개 | 의존 경계를 컴파일러가 강제 |
 | 7 | UseCase 인터페이스·구현 | `Domain`(protocol)과 `DomainImpl`(구현) 분리 | 기능 모듈이 구현체를 import하지 못하게 해 DIP를 컴파일 수준에서 지킴 |
-| 8 | 검색바 | `.searchable` 대신 `SearchFeature` 안의 커스텀 `SearchBar` | 시안처럼 제목 아래에 두고 취소 버튼·색을 맞춤. 이 화면에서만 쓰므로 DesignSystem에 두지 않음 |
+| 8 | 검색바 | `.searchable` 대신 `SearchFeature` 안의 커스텀 `SearchBar` | 시안처럼 제목 아래에 두고 취소 버튼·색을 맞춤. `SearchFeature` 안에서만 쓰므로 DesignSystem에 두지 않음 |
 | 9 | 접근 제어 | 필요한 최소 범위(`public`·`package`·`internal`·`private`) | 모듈 밖에 드러나는 API를 줄여 내부 변경이 다른 모듈에 퍼지지 않게 함 |
 
 결정별 대안과 버린 이유는 [`ai/work/5/design.md`](ai/work/5/design.md) "결정 기록".
@@ -81,7 +82,7 @@ scripts/verify.sh
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·자동완성 목록 전환·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도, 가짜 `SearchReposUseCase`로 테스트
+- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트
 
 ## 8. AI 활용 개발
 
