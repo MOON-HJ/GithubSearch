@@ -64,6 +64,19 @@ struct LRUImageCacheTests {
     #expect(sut.image(for: Self.key(3)) != nil)
   }
 
+  @Test func costLimitEvictsLeastRecentlyUsedFirst() {
+    let sut = LRUImageCache(costLimit: 10)
+    sut.insert(Self.image, for: Self.key(1), cost: 4)
+    sut.insert(Self.image, for: Self.key(2), cost: 4)
+
+    _ = sut.image(for: Self.key(1))
+    sut.insert(Self.image, for: Self.key(3), cost: 4)
+
+    #expect(sut.image(for: Self.key(1)) != nil)
+    #expect(sut.image(for: Self.key(2)) == nil)
+    #expect(sut.image(for: Self.key(3)) != nil)
+  }
+
   @Test func imageLargerThanCostLimitIsNotStored() {
     let sut = LRUImageCache(costLimit: 10)
     sut.insert(Self.image, for: Self.key(1), cost: 4)
