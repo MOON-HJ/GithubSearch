@@ -104,6 +104,32 @@ struct SearchResultPresenterTests {
     #expect(useCase.keywords == ["swift", "swift"])
   }
 
+  @Test func retryShowsLoadingAndIgnoresRepeatedTaps() async {
+    let useCase = FakeSearchReposUseCase(
+      .failure(.network),
+      .success(RepoSearchResult(totalCount: 1, repos: [swift]))
+    )
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+
+    async let first: Void = sut.retry()
+    async let second: Void = sut.retry()
+    _ = await (first, second)
+
+    #expect(sut.state == .loaded(totalCountText: "1개 저장소", repos: [swift]))
+    #expect(useCase.keywords == ["swift", "swift"])
+  }
+
+  @Test func retryWithoutFailureDoesNotRequest() async {
+    let useCase = FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift])))
+    let sut = SearchResultPresenter(searchReposUseCase: useCase)
+    await sut.search("swift")
+
+    await sut.retry()
+
+    #expect(useCase.keywords == ["swift"])
+  }
+
   @Test func selectingRepoOpensIt() {
     let sut = SearchResultPresenter(searchReposUseCase: FakeSearchReposUseCase(.success(RepoSearchResult(totalCount: 1, repos: [swift]))))
     #expect(sut.selectedRepo == nil)

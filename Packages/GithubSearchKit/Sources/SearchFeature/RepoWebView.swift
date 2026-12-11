@@ -44,7 +44,9 @@ struct RepoWebPage: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, DesignTokens.Spacing.large)
       Button("다시 시도") {
-        reloadRequest = RepoWebView.ReloadRequest(url: loadState.retry())
+        if let url = loadState.retry() {
+          reloadRequest = RepoWebView.ReloadRequest(url: url)
+        }
       }
       .buttonStyle(.borderedProminent)
       .tint(DesignTokens.Color.primary)

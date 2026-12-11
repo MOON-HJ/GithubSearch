@@ -51,7 +51,8 @@ struct RepoWebLoadState: Equatable {
     phase = .failed(isConnectivity ? .connection : .general)
   }
 
-  mutating func retry() -> URL {
+  mutating func retry() -> URL? {
+    guard case .failed = phase else { return nil }
     phase = .loading
     return retryURL
   }

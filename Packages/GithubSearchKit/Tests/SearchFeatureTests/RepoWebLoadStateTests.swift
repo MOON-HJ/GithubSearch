@@ -86,6 +86,26 @@ struct RepoWebLoadStateTests {
     #expect(sut.phase == .loading)
   }
 
+  @Test func retryOnlyOncePerFailure() {
+    var sut = RepoWebLoadState(url: Self.repoURL)
+    sut.fail(URLError(.timedOut))
+
+    let first = sut.retry()
+    let second = sut.retry()
+
+    #expect(first == Self.repoURL)
+    #expect(second == nil)
+    #expect(sut.phase == .loading)
+  }
+
+  @Test func retryWithoutFailureReturnsNil() {
+    var sut = RepoWebLoadState(url: Self.repoURL)
+    sut.finish()
+
+    #expect(sut.retry() == nil)
+    #expect(sut.phase == .loaded)
+  }
+
   @Test func startAfterFailureShowsLoading() {
     var sut = RepoWebLoadState(url: Self.repoURL)
     sut.fail(URLError(.timedOut))
