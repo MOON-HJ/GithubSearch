@@ -1394,3 +1394,238 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T06:04:11Z
+**Issue**: 39
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #43)
+**Result**: pass
+**Evidence**: review-lens 지적 없음. f988aae 값 동일 교체 10곳, eec994d 헤더 3곳만 변경, PR grep 0건 재실행, 스크린샷 링크·README·design.md·체크박스 일치, audit 마스킹 누락 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:04:53Z
+**Issue**: 39
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #43 head de0cd43 CI verify 녹색, 5개 섹션·도식 생략 이유·라이트/다크 스크린샷, assignee·refactor 라벨, 완료 기준 3/4 체크(스크린샷 판정 unverified), README·design.md 갱신, 28+14줄·파일 7개, 셀프리뷰 지적 없음 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:19:13Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: 실기기 iPhone 15·Release로 전 항목 측정
+**Options**: A 실기기 Release, B 시뮬레이터+실기기 혼합, C 시뮬레이터만
+**Rejected**: B, C
+**Input Ref**: Q1 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:19:13Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: UI 테스트 타깃으로 시나리오 자동화, measure(metrics:)와 xctrace 병행
+**Options**: A UI 테스트 자동화, B 수동 조작, C 앱 내 데모 모드
+**Rejected**: B, C
+**Input Ref**: Q2 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:19:13Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: CPU·메모리·스크롤은 고정 응답, 네트워크만 실제 API
+**Options**: A 실제 API, B 고정 응답, C 혼합
+**Rejected**: A, B
+**Input Ref**: Q3 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:19:13Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: 절대 기준(누수 0, hitch 5 ms/s 미만, 세대별 증가 0, 중복 요청 0)과 10% 회귀 기준
+**Options**: A 절대+상대, B 상대 개선률, C 기준 없음
+**Rejected**: B, C
+**Input Ref**: Q4 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:19:13Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: 요약·캡처·export만 커밋, trace 미커밋
+**Options**: A 요약만 커밋, B Release 첨부, C trace 커밋
+**Rejected**: B, C
+**Input Ref**: Q5 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T06:21:30Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: 측정 전용 scheme GithubSearchPerf(Release, UI 테스트만), 고정 응답은 앱 타깃에 두고 -useFixtureNetwork일 때만 켬
+**Options**: A 별도 scheme+launch argument, B 기존 scheme에 UI 테스트, C Profile 빌드 구성
+**Rejected**: B, C
+**Input Ref**: Q6 / HUMAN_INPUT "Q6 A·G1 승인"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:21:30Z
+**Issue**: 44
+**Event**: GATE_RESULT
+**Gate**: G1
+**Result**: pass
+**Evidence**: 이슈 #44, 수용 기준 6개 판정 가능, 열린 질문 0(Q1~Q6), design.md 구조도·측정 흐름·구성 요소 표·테스트 대체 지점(URLProtocol)·결정 기록, 수용 기준별 담당, 규모 점검(앱 코드 1개, 패키지 변경 없음), 사람 승인 "Q6 A·G1 승인"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:22:50Z
+**Issue**: 44
+**Event**: GATE_RESULT
+**Gate**: G2
+**Result**: pass
+**Evidence**: G1 통과, plan.md 이슈 5단계(하위 #45 test, #46 harness, #47 docs, 개선 이슈는 기준선 뒤 G2 재승인, #48 docs), 수용 기준 연결, 이슈별 테스트 목록, 크기 상한 이하, 순서 1→2→3→4→5, 사람 승인 "G2 승인·발행"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T06:48:34Z
+**Issue**: 45
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: FixtureURLProtocolTests 먼저 실패(스텁 URLError·false) 확인 뒤 구현, verify.sh 123개 실행·통과·경고 0. GithubSearchPerf로 시뮬레이터에서 S1~S5 UI 테스트 통과(S3는 입력 끊김 수정 뒤 재실행). 실기기 측정은 unverified
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:00:59Z
+**Issue**: 44
+**Event**: DECISION_RECORDED
+**Decision**: 성능 점검 작업 종료. 과제 규모·요구사항 대비 과도하다고 판단해 관련 변경을 머지하지 않고 제거, #44~#48 not planned로 닫음. 기존 기능·테스트 유지(verify.sh 118개 통과)
+**Options**: 1 간소화(1회 측정), 2 전부 중단, 3 다른 방식
+**Rejected**: 1, 3
+**Input Ref**: HUMAN_INPUT "성능 테스트 관련 변경 사항 제거 / 판단을 이슈에 기록 후 종료 / 기존 기능 및 테스트는 유지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:13:34Z
+**Issue**: 49
+**Event**: DECISION_RECORDED
+**Decision**: audit 원본은 실행할 때 raw.githubusercontent.com main에서 fetch, ?src=로 위치 지정
+**Options**: A raw fetch, B 배포 때 복사, C Contents API
+**Rejected**: B, C
+**Input Ref**: Q1 / HUMAN_INPUT "답변완료"(questions.md 직접 답변)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:13:34Z
+**Issue**: 49
+**Event**: DECISION_RECORDED
+**Decision**: Pages는 main /docs 폴더 브랜치 배포
+**Options**: A /docs 브랜치 배포, B Actions 배포, C gh-pages 브랜치
+**Rejected**: B, C
+**Input Ref**: Q2 / HUMAN_INPUT "답변완료"(questions.md 직접 답변)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:13:34Z
+**Issue**: 49
+**Event**: DECISION_RECORDED
+**Decision**: 파서를 ES module로 분리해 node --test로 테스트, CI 단계 추가
+**Options**: A node --test+CI, B 로컬만, C 수동 확인
+**Rejected**: B, C
+**Input Ref**: Q3 / HUMAN_INPUT "답변완료"(questions.md 직접 답변)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:13:34Z
+**Issue**: 49
+**Event**: DECISION_RECORDED
+**Decision**: 여러 줄 값은 textContent와 pre-wrap으로 원문 표시
+**Options**: A 텍스트, B 일부 Markdown 변환, C CDN 라이브러리
+**Rejected**: B, C
+**Input Ref**: Q4 / HUMAN_INPUT "답변완료"(questions.md 직접 답변)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:19:09Z
+**Issue**: 50
+**Event**: DECISION_RECORDED
+**Decision**: Export 내용은 사람 입력(시스템 블록 제외)·AI 답변·도구 호출 한 줄 요약, 도구 출력·내부 추론 제외
+**Options**: A 대화+도구 요약, B +도구 출력 20줄, C 원본 JSONL
+**Rejected**: B, C
+**Input Ref**: Q1 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:19:09Z
+**Issue**: 50
+**Event**: DECISION_RECORDED
+**Decision**: ai/transcripts/에 Markdown 분할(파일당 500KB 이하)과 목차, README 링크
+**Options**: A ai/transcripts Markdown, B docs HTML, C Release 첨부
+**Rejected**: B, C
+**Input Ref**: Q2 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:19:09Z
+**Issue**: 50
+**Event**: DECISION_RECORDED
+**Decision**: mask.py 규칙 + 치환표(이름·이메일·회사·팀 ID·UDID·기기), 커밋 전 재검색 0건과 사람 검토
+**Options**: A 규칙+검사+검토, B 무관 문단 삭제 추가, C 수동
+**Rejected**: B, C
+**Input Ref**: Q3 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T07:19:09Z
+**Issue**: 50
+**Event**: DECISION_RECORDED
+**Decision**: #50을 먼저 머지하고 #49 재개
+**Options**: A #50 먼저, B #49 먼저, C 병렬 세션
+**Rejected**: B, C
+**Input Ref**: Q4 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:21:14Z
+**Issue**: 50
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: export_transcript 단위 테스트 9개(Red 7개 실패 확인 뒤 구현, UUID 경계 테스트 추가) 통과. 가림 재검색: 이메일·토큰·Bearer·/Users·UDID·전화·치환표 원문 0건. verify.sh 118개 통과(앱 코드 변경 없음). 사람 검토 unverified
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T07:22:58Z
+**Issue**: 50
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens privacy·correctness·test-quality. 개인정보 잔존 0건(가림표 키 16개·이메일·UDID·토큰·경로·팀 ID 대조). 지적 8건 반영 0건. 기각: GitHub 아이디(공개 저장소 소유자), 작업 체계 용어(개인정보 아님), pasted_content 태그(가독성만), timestamp 없음(10, 실제 0건), local-command 접두사(30, 실제 0건), HOME 의존 테스트(15, 로컬 전용), 테스트 보강(25), 재검사 스크립트(35, 검사 결과는 G4 기록에 남김)
+
+---
+
