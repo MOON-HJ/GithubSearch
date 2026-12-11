@@ -72,3 +72,4 @@ ai/.last-test.log
 DerivedData/
 build/
 *.xcresult
+ai/.transcript-mask.json
