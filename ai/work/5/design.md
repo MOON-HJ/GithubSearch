@@ -143,7 +143,7 @@ stateDiagram-v2
 | 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
 | 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시. 환경값(`\.imageLoader`)의 `ImageLoading`으로 표시 크기에 맞춘 이미지를 받음. 그릴 때 캐시를 동기로 먼저 읽어 행이 다시 만들어져도 자리표시 없이 바로 표시, 불러온 이미지는 URL과 짝지어 보관해 다른 URL 행에 이전 이미지가 보이지 않음(#32, #33) | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
 | 14 | SearchFeature | `RepoWebView`, `RepoWebLoadState` | `UIViewRepresentable`(WKWebView), 값 타입 | 저장소 웹 URL 표시, 불러오기 실패 안내와 다시 시도(실패한 URL, #30) | 요구사항이 WebView를 지정 | R4 |
-| 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
+| 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격. 색은 라이트·다크 hex 쌍의 동적 `UIColor`이고 본문·보조·주색은 양쪽 배경에서 대비 4.5:1 이상(#36) | Q4 토큰을 한곳에 모음 | Q4 |
 | 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter, 이미지 로더 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
 | 17 | SearchFeature | `ImageLoading`, `ImageLoader` | protocol + `actor` | URL과 최대 픽셀 크기로 이미지 반환. 캐시 적중이면 네트워크 없이 반환, 같은 키의 진행 중 요청은 하나로 합침, 실패는 캐시하지 않음. 캐시만 동기로 읽는 `cachedImage`도 제공. 기다리던 호출이 취소돼도 진행 중 요청은 끝까지 받아 캐시에 넣음(#32, #33) | 중복 요청 방지와 캐시 사용 순서를 한곳에서 테스트 | R3 |
 | 18 | SearchFeature | `ImageCaching`, `LRUImageCache` | protocol + class(`Mutex`) | 디코딩한 이미지를 비용(바이트)·개수 상한 안에서 보관, 넘으면 가장 오래 안 쓴 것부터 버림, 메모리 경고 알림에 모두 비움(#32) | 캐시 정책을 로더와 떼어 교체·테스트 | R3 |
