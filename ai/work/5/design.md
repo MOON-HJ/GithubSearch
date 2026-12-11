@@ -21,6 +21,11 @@ flowchart TD
       SearchResultView --> SearchResultPresenter
       SearchResultView --> RepoWebView
       SearchResultView --> RepoThumbnail
+      RepoThumbnail -->|protocol| ImageLoading
+      ImageLoader -.구현.-> ImageLoading
+      ImageLoader -->|protocol| ImageCaching
+      ImageLoader -->|protocol| ImageDataFetching
+      LRUImageCache -.구현.-> ImageCaching
     end
     subgraph DesignSystem
       DesignTokens
@@ -51,6 +56,7 @@ flowchart TD
   AppContainer -.조립.-> SearchView
   AppContainer -.조립.-> DefaultRecentSearchUseCase
   AppContainer -.조립.-> DefaultSearchReposUseCase
+  AppContainer -.조립.-> ImageLoader
 ```
 
 - 의존 방향: 기능 모듈 → Domain ← Data, DomainImpl → Domain. 기능 모듈과 Data는 UseCase 구현(`DomainImpl`)을 import하지 않고, 앱 타깃만 `DomainImpl`을 import함. `Domain`과 `DomainImpl`은 SwiftUI, URLSession, UserDefaults를 import하지 않음
@@ -65,7 +71,7 @@ flowchart TD
 | 2 | `DomainImpl` | UseCase 구현(`DefaultRecentSearchUseCase`, `DefaultSearchReposUseCase`) | `Domain` | `DomainTests` |
 | 3 | `Data` | Repository 구현, API DTO, URL 조립 | `Domain` | `DataTests` |
 | 4 | `DesignSystem` | `DesignTokens` | 없음(SwiftUI) | 없음(상수만 있음) |
-| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchContent`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView` | `Domain`, `DesignSystem` | `SearchFeatureTests` |
+| 5 | `SearchFeature` | `SearchPresenter`, `SearchView`, `SearchContent`, `SearchResultPresenter`, `SearchResultView`, `RepoRow`, `RepoThumbnail`, `RepoWebView`, 이미지 로더·캐시(#32) | `Domain`, `DesignSystem` | `SearchFeatureTests` |
 | 6 | 앱 타깃 `GithubSearch` | 진입점, `AppContainer` | 위 5개 모두 | `GithubSearchTests`(조립 스모크) |
 
 - 모듈 경계는 `public`으로 드러낸 타입만 넘어감. 기능 모듈끼리는 서로 import하지 않음
@@ -135,14 +141,17 @@ stateDiagram-v2
 | 10 | SearchFeature | `SearchResultPresenter` | `@Observable` `@MainActor` class | 현재 검색어의 결과 상태(불러오는 중, 결과, 결과 없음, 오류, 다음 페이지 로딩), 새 검색어로 다시 검색(늦은 응답 무시), 다시 시도, 다음 페이지 요청 시점. `SearchPresenter`가 소유 | 결과 화면 규칙을 View 없이 테스트 | R1, R2, R5, R6, X3, X4 |
 | 11 | SearchFeature | `SearchView`, `SearchBar` | SwiftUI View | `NavigationStack`, 커스텀 검색바(포커스를 Presenter와 동기화), 최근 검색어·자동완성·결과 중 하나 표시, 전체 삭제 | 검색 화면 하나 | S1, S5, S6, S8, X1, X2 |
 | 12 | SearchFeature | `SearchResultView`, `RepoRow` | SwiftUI View | 결과 수, 결과 목록, 결과 없음·오류 상태, 다음 페이지 로딩 표시 | `SearchView` 안의 결과 영역 | R1~R3, R5, R6, X4 |
-| 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시, 지금은 `AsyncImage` 사용 | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
+| 13 | SearchFeature | `RepoThumbnail` | SwiftUI View | URL 하나로 썸네일 표시. 환경값(`\.imageLoader`)의 `ImageLoading`으로 표시 크기에 맞춘 이미지를 받음. 그릴 때 캐시를 동기로 먼저 읽어 행이 다시 만들어져도 자리표시 없이 바로 표시, 불러온 이미지는 URL과 짝지어 보관해 다른 URL 행에 이전 이미지가 보이지 않음(#32, #33) | 이미지 로딩을 이 파일 하나에 가둬 나중에 커스텀 로더·캐시로 바꿔도 `RepoRow`가 바뀌지 않게 함(D4) | R3 |
 | 14 | SearchFeature | `RepoWebView`, `RepoWebLoadState` | `UIViewRepresentable`(WKWebView), 값 타입 | 저장소 웹 URL 표시, 불러오기 실패 안내와 다시 시도(실패한 URL, #30) | 요구사항이 WebView를 지정 | R4 |
 | 15 | DesignSystem | `DesignTokens` | 상수 | 주색, 본문색, 보조색, radius, 간격 | Q4 토큰을 한곳에 모음 | Q4 |
-| 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
+| 16 | App | `AppContainer` | struct | Data 구현체, UseCase, Presenter, 이미지 로더 조립 | 의존성 주입 지점을 하나로 둠 | 전체 |
+| 17 | SearchFeature | `ImageLoading`, `ImageLoader` | protocol + `actor` | URL과 최대 픽셀 크기로 이미지 반환. 캐시 적중이면 네트워크 없이 반환, 같은 키의 진행 중 요청은 하나로 합침, 실패는 캐시하지 않음. 캐시만 동기로 읽는 `cachedImage`도 제공. 기다리던 호출이 취소돼도 진행 중 요청은 끝까지 받아 캐시에 넣음(#32, #33) | 중복 요청 방지와 캐시 사용 순서를 한곳에서 테스트 | R3 |
+| 18 | SearchFeature | `ImageCaching`, `LRUImageCache` | protocol + class(`Mutex`) | 디코딩한 이미지를 비용(바이트)·개수 상한 안에서 보관, 넘으면 가장 오래 안 쓴 것부터 버림, 메모리 경고 알림에 모두 비움(#32) | 캐시 정책을 로더와 떼어 교체·테스트 | R3 |
+| 19 | SearchFeature | `ImageDataFetching`, `ImageDownsampler` | protocol(`URLSession` 채택) + 함수 | 원본 데이터 받기(디스크 캐시는 `URLCache`), ImageIO로 최대 픽셀 크기에 맞춰 디코딩(#32) | 네트워크를 가짜로 바꾸고, 디코딩 메모리를 줄임 | R3 |
 
 - UseCase는 Repository 호출만 넘기지 않음. 각 UseCase가 맡은 규칙(최근 검색어 규칙, 페이지 판정)이 있고, 규칙이 없는 동작(WebView 열기)은 UseCase를 만들지 않음
 - 시각은 `RecentSearchUseCase`에 `now: () -> Date`로 주입해 정렬과 날짜 테스트를 고정함
-- `RepoThumbnail`에는 아직 이미지 로더 protocol을 두지 않음. 캐시 정책이 필요해지면 이 View 안에 로더 protocol을 넣고 `AppContainer`에서 주입함
+- 이미지 로더(#32): `AppContainer`가 `ImageLoader`(`URLSession.shared`, `LRUImageCache`)를 하나 만들어 SwiftUI 환경값으로 넣고, `RepoThumbnail`은 환경값의 `ImageLoading`만 앎. 쓰는 기능이 하나라 `SearchFeature` 안에 두고, 다른 기능이 쓰게 되면 별도 target으로 옮김(D8)
 
 ## 테스트 대체 지점
 
@@ -155,6 +164,8 @@ stateDiagram-v2
 | 5 | `SearchResultPresenter` | `SearchReposUseCase` | 결과를 미리 정한 가짜 | 상태 전환, 결과 없음, 오류·요청 제한·연결 문제 표시, 다시 시도, 다음 페이지 |
 | 6 | `UserDefaultsRecentSearchRepository` | `UserDefaults.standard` | `UserDefaults(suiteName:)` 임시 도메인 | 저장 후 새 인스턴스로 읽어 S7 |
 | 7 | `GitHubRepoSearchRepository` | `URLSession` 응답 | `URLProtocol` 스텁 | URL과 쿼리, DTO 변환, 403·429 변환, 연결 문제 `URLError` 변환, timeout 설정 |
+| 8 | `ImageLoader` | `ImageDataFetching`, `ImageCaching` | 호출 수를 세고 `Gate`로 응답을 붙잡는 가짜, 실제 `LRUImageCache` | 같은 URL 동시 요청 1회, 캐시 적중 시 요청 없음, 실패는 캐시하지 않음, 다운샘플링 크기, 호출 취소 뒤에도 캐시에 들어감, `cachedImage` 동기 조회 |
+| 9 | `LRUImageCache` | 메모리 경고 알림 | 테스트용 `NotificationCenter` | 비용·개수 상한, LRU 순서, 알림 시 비움 |
 
 - View(`SearchView`, `SearchResultView`, `RepoThumbnail`, `RepoWebView`)는 단위 테스트하지 않고 시뮬레이터 수동 확인과 스크린샷으로 판정함. WebView 불러오기 상태 규칙은 `RepoWebLoadState`로 테스트함(#30)
 
@@ -240,6 +251,21 @@ stateDiagram-v2
 - UseCase 2개는 각자 규칙을 가짐(최근 검색어 규칙, 페이지 판정). 넘기기만 하는 UseCase는 없음
 - 수용 기준마다 담당 구성 요소가 있음(구성 요소 표 마지막 열)
 - 하네스 원칙("위임만 하는 계층은 만들지 않음")과의 관계: 계층, 화면, 모듈 수는 사람 결정(D1, D5, D6, D7)으로 정했고, 원칙은 UseCase마다 규칙을 두는 방식으로 지킴
+
+### D8. 썸네일 이미지 로더와 캐시(#32, D4 확장)
+- 맥락: D4에서 `AsyncImage`로 시작하고 나중에 로더·캐시로 바꿀 수 있게 `RepoThumbnail`에 가둠. #32에서 중복 요청 방지, 메모리 관리, 캐시 재사용, 테스트 용이성을 위해 바꿈. 세부 결정은 `ai/work/32/questions.md` Q1~Q4
+- 모듈 위치(Q1): A안 `SearchFeature` 안에 protocol과 구현 / B안 새 target `ImageLoading` / C안 `DesignSystem`
+  - 사람의 선택: A - 현재 규모에서는 기존 타깃을 유지하고, 향후 기능 확장과 독립적인 책임 분리가 필요한 시점에 별도 타깃으로 분리
+- 캐시 단계(Q2): A안 디코딩 이미지 메모리 캐시 + 원본은 `URLCache` / B안 메모리 + 직접 만든 디스크 캐시 / C안 메모리만
+  - 사람의 선택: A - 디코딩 이미지의 메모리 캐시만 직접 구현해 구현 복잡도를 최소화
+- 상한과 비우기(Q3): A안 직접 만든 LRU(30MB·200개, 메모리 경고 시 비움) / B안 `NSCache` / C안 상한 없음
+  - 사람의 선택: A - 용량·개수 상한을 명확히 제어하고 제거 정책의 예측 가능성과 테스트 용이성을 확보
+- 다운샘플링(Q4): A안 ImageIO 썸네일 디코딩 / B안 `preparingThumbnail(of:)` / C안 줄이지 않음
+  - 사람의 선택: A - 표시 크기에 맞게 디코딩해 메모리 사용량과 로딩 비용을 최소화
+- 영향: 구성 요소 17~19 추가, 테스트 대체 지점 8~9 추가. 캐시 키는 URL과 최대 픽셀 크기. 행이 사라져도 같은 URL을 기다리는 다른 행이 있을 수 있어 진행 중 요청은 취소하지 않음
+- 스크롤 중 썸네일이 사라지는 문제(2026-12-11 사람 요청, #33)
+  - 원인: `List`는 화면 밖 행의 View 상태를 버리고 다시 보일 때 새로 만듦. `AsyncImage`는 불러온 이미지를 자기 `@State`에만 두어 행이 다시 만들어지면 빈 상태(자리표시)로 돌아가 다시 요청·디코딩함. 빠르게 스크롤하면 행이 사라질 때 요청이 취소돼 멈출 때까지 이미지가 비어 있음. 재검색으로 행이 바뀌어도 같음
+  - 대응: `ImageLoading`에 캐시 동기 조회(`cachedImage`)를 더하고 `RepoThumbnail`이 그릴 때 먼저 읽음. 비동기 결과는 URL과 짝지어 보관하고 현재 URL과 같을 때만 씀. 로더의 진행 중 요청은 행의 `task`가 취소돼도 끝까지 받아 캐시에 넣어, 행이 돌아오면 바로 보임
 
 ## 참고 사실
 

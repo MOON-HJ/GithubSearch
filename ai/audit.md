@@ -1017,3 +1017,124 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T04:13:25Z
+**Issue**: 30
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #31)
+**Result**: pass
+**Evidence**: 렌즈 4개(correctness, concurrency, test-quality, requirements)를 한 reviewer로 검토, 지적 2건. 생존 0건. 기각: README 기능 표가 수동 확인 전인데 완료(#30) 표기(refuter 20, 상태 열은 구현 완료 표기 관례이고 unverified는 PR 본문·이슈 체크박스가 맡음), fail의 NSURLErrorDomain 조건 제거를 잡는 테스트 없음(40, WebKit이 다른 도메인으로 음수 연결 코드를 내는 경로 없음). correctness·concurrency 지적 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:14:22Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #29 CI verify 녹색(head 3f8e5d3 기준 최신, 테스트 77개), PR 5개 섹션·도식, assignee·feature 라벨 일치, 셀프리뷰 생존 0건 코멘트, #28 완료 기준 3개 체크, README 10개 섹션 유지, 크기 상한 이하, 사람 승인. unverified: 오프라인 화면 스크린샷
+
+---
+
+## Gate Result 정정
+**Timestamp**: 2026-12-11T04:14:31Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: 직전 G6 항목의 head sha 정정: 3f8e5d3이 아니라 d3055fe. 머지 커밋 d2be356
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:15:33Z
+**Issue**: 30
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #31 CI verify 녹색(head 2578696, #29 위로 rebase 후, 로컬 verify 86개 통과), PR 5개 섹션·도식, assignee·feature 라벨 일치, 셀프리뷰 생존 0건 코멘트, #30 완료 기준 2개 체크, README 10개 섹션 유지(충돌 해결로 #28·#30 내용 합침), 크기 상한 이하, 사람 승인. unverified: 실패 시 오류 화면, 다시 시도로 다시 불러오기, 스크린샷
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T04:22:28Z
+**Issue**: 32
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A SearchFeature 안에 ImageLoading·ImageCaching protocol과 구현(규모가 커지면 별도 target), Q2 A 디코딩 이미지 메모리 캐시만 직접 구현·원본 디스크 캐시는 URLCache, Q3 A 직접 구현 LRU(30MB·200개, 메모리 경고 시 비움), Q4 A ImageIO 다운샘플링
+**Options**: Q1 SearchFeature·새 target·DesignSystem, Q2 메모리+URLCache·메모리+직접 디스크·메모리만, Q3 LRU·NSCache·상한 없음, Q4 ImageIO·preparingThumbnail·축소 없음
+**Rejected**: Q1~Q4 B·C
+**Input Ref**: Q1~Q4 / 질문지 파일 답변, HUMAN_INPUT "답변완료"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:25:34Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G1
+**Result**: pass
+**Evidence**: 이슈 #32, 열린 질문 0(Q1~Q4 resolved), design.md 구조도(검증 통과)·구성 요소 17~19·테스트 대체 지점 8~9·D8 결정별 3안과 사람 선택, 규모 점검(protocol마다 둔 이유 있음), 사람 승인 "G1·G2 승인"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:25:34Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G2
+**Result**: pass
+**Evidence**: plan.md 이슈 2개(#32 캐시 정책 약 160줄, 33 로더·썸네일 약 295줄), 이슈별 테스트 목록, 크기 상한 이하, 순서 #32 → 후속. #32 본문을 캐시 정책 범위로 줄이고 후속 이슈 발행, 사람 승인
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:37:36Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G4 Red
+**Result**: pass
+**Evidence**: LRUImageCache 빈 구현에서 6개 실패(꺼내기, 개수·비용 상한, LRU, 큰 이미지, 같은 키 재삽입). costLimitEvictsUntilTotalFits는 기대값 계산 오류(4+4+6에서 key1만 버려도 10으로 상한 이하)라 여러 개를 버리는 의도대로 넣는 비용을 7로 고침
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:37:36Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G4 Green
+**Result**: pass
+**Evidence**: verify.sh 95개 실행·통과(SearchFeatureTests 61), 경고 0. 빈 구현에서도 통과하던 3개는 removeAll 제거·키에서 maxPixelSize 제외 변형에서 실패 확인 후 원복
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:39:07Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 지적 1건(상한 초과 재삽입 시 같은 키의 이전 이미지가 남아 protocol 문서 계약 위반), refuter 신뢰도 70으로 반영. Red 테스트 oversizedReinsertRemovesExistingImage 실패 확인 뒤 수정, verify.sh 96개 통과·경고 0
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:53:31Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #34)
+**Result**: pass
+**Evidence**: review-lens 4건. 생존 1건: 비용 상한 퇴출의 LRU 순서 테스트 없음(55). 기각: README·design.md가 코드보다 앞섬(35, design.md는 #32·#33 계획 문서이고 README는 있는 타입만 적음), 재삽입 시 최신 갱신(10, markRecent가 같은 동작이라 변이가 동작을 바꾸지 않음), 음수 비용(25, 호출 경로 없음)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T04:55:35Z
+**Issue**: 32
+**Event**: GATE_RESULT
+**Gate**: G4(리뷰 지적 반영)
+**Result**: pass
+**Evidence**: costLimitEvictsLeastRecentlyUsedFirst 추가. 구현은 이미 맞아 바로 통과하므로, 비용 퇴출을 LRU가 아닌 순서로 바꾼 변형에서 새 테스트만 실패함을 확인 후 원복. verify.sh 97개 통과·경고 0
+
+---
+
