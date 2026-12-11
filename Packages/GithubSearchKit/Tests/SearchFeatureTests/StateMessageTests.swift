@@ -32,4 +32,12 @@ struct StateMessageTests {
       symbol: "exclamationmark.triangle", title: "페이지를 불러오지 못했습니다", guidance: "잠시 후 다시 시도해 주세요.", showsRetry: true
     ))
   }
+
+  @Test func announcementReadsTitleThenGuidance() {
+    #expect(StateMessage.empty.announcement == "검색 결과가 없습니다. 철자를 확인하거나 다른 검색어로 검색해 보세요.")
+  }
+
+  @Test func announcementWithoutGuidanceReadsTitleOnly() {
+    #expect(StateMessage.nextPageFailed.announcement == "다음 결과를 불러오지 못했습니다")
+  }
 }

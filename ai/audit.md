@@ -1292,3 +1292,54 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T05:43:28Z
+**Issue**: 37
+**Event**: GATE_RESULT
+**Gate**: 머지 전 셀프리뷰(PR #41)
+**Result**: pass
+**Evidence**: review-lens(correctness, test-quality, requirements) 지적 없음. 07a0fa4 RepoWebView가 URL? 반환에 맞음(코드 대조), 스크린샷 링크·도식 타입 이름·README·design.md 일치, audit 마스킹 누락 없음
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:44:21Z
+**Issue**: 37
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #41 head 1ae3677 CI verify 녹색, 5개 섹션·도식·빈 상태 스크린샷, assignee·feature 라벨, 완료 기준 2/4 체크(오류 화면·스크린샷 unverified, PR 본문에 이유), README·design.md 갱신, 194+62줄·파일 10개, 셀프리뷰 지적 없음 코멘트와 사람 검토, 사람 승인 "머지"
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T05:46:13Z
+**Issue**: 38
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A 버튼 label에 최소 44pt frame·contentShape, DesignTokens.Size.minTouchTarget. Q2 A 최근 검색어 행을 VoiceOver 요소 하나(기본 동작 선택, 사용자 지정 동작 삭제). Q3 A StateMessageView 표시 시 Announcement로 제목·안내 읽음. Q4 A 단위 테스트는 알림 문장과 44pt 값, 나머지 수동
+**Options**: Q1 A/B 여백 확대/C swipeActions, Q2 A/B 두 요소/C A+swipeActions, Q3 A/B 초점 이동/C Presenter 알림 protocol, Q4 A/B ViewInspector/C XCUITest
+**Rejected**: 각 질문 B·C안
+**Input Ref**: Q1~Q4 / HUMAN_INPUT "모두 추천안"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:53:20Z
+**Issue**: 38
+**Event**: GATE_RESULT
+**Gate**: G4
+**Result**: pass
+**Evidence**: Red: announcement 2개·minTouchTarget 1개가 stub에서 실패. Green: verify.sh 118개 통과·경고 0. 시뮬레이터 기본·가장 큰 Dynamic Type 스크린샷(ai/work/38/evidence/)
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T05:54:35Z
+**Issue**: 38
+**Event**: GATE_RESULT
+**Gate**: 자체 리뷰
+**Result**: pass
+**Evidence**: review-lens 5건, 반영 0건. 기각: 검색바 여백 제거(15, 가장 큰 글자 스크린샷에서 닿지 않음), 상수 크기 테스트(15, Q4 A 승인 범위), Voice Control 삭제 라벨(30, Q2 A 의도된 결과, PR 수동 확인 항목에 추가), 목록 행 재알림(35, 드물고 해 없음). 알림 발송 자체 미테스트는 수동 항목으로 unverified
+
+---
+

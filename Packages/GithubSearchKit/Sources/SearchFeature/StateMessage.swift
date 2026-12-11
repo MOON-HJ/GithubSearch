@@ -11,6 +11,13 @@ struct StateMessage: Equatable {
 }
 
 extension StateMessage {
+  var announcement: String {
+    guard let guidance else { return title }
+    return "\(title). \(guidance)"
+  }
+}
+
+extension StateMessage {
   private static let retryLater = "잠시 후 다시 시도해 주세요."
   private static let warningSymbol = "exclamationmark.triangle"
 

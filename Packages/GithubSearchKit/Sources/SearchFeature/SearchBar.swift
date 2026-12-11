@@ -41,13 +41,15 @@ struct SearchBar: View {
           } label: {
             Image(systemName: "xmark.circle.fill")
               .foregroundStyle(DesignTokens.Color.muted)
+              .frame(minWidth: DesignTokens.Size.minTouchTarget, minHeight: DesignTokens.Size.minTouchTarget)
+              .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
           .accessibilityLabel("검색어 지우기")
         }
       }
-      .padding(.horizontal, DesignTokens.Spacing.small)
-      .padding(.vertical, DesignTokens.Spacing.small)
+      .padding(.leading, DesignTokens.Spacing.small)
+      .frame(minHeight: DesignTokens.Size.minTouchTarget)
       .background(DesignTokens.Color.surface, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.medium))
 
       if isFieldFocused {
