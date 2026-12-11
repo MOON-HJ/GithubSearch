@@ -17,6 +17,10 @@ package enum DesignTokens {
     package static let large: CGFloat = 32
   }
 
+  package enum Size {
+    package static let minTouchTarget: CGFloat = 44
+  }
+
   package enum Radius {
     package static let medium: CGFloat = 10
   }

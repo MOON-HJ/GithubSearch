@@ -86,10 +86,16 @@ public struct SearchView: View {
       }
       HStack {
         Spacer()
-        Button("전체삭제") { presenter.requestDeleteAll() }
-          .font(.footnote)
-          .foregroundStyle(DesignTokens.Color.accent)
-          .buttonStyle(.borderless)
+        Button {
+          presenter.requestDeleteAll()
+        } label: {
+          Text("전체삭제")
+            .font(.footnote)
+            .foregroundStyle(DesignTokens.Color.accent)
+            .frame(minWidth: DesignTokens.Size.minTouchTarget, minHeight: DesignTokens.Size.minTouchTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
       }
       .listRowSeparator(.hidden)
     } header: {
@@ -106,7 +112,7 @@ private struct RecentSearchRow: View {
   let onDelete: () -> Void
 
   var body: some View {
-    HStack(spacing: DesignTokens.Spacing.small) {
+    HStack(spacing: DesignTokens.Spacing.xSmall) {
       Button(action: onSelect) {
         Text(keyword)
           .foregroundStyle(DesignTokens.Color.ink)
@@ -118,13 +124,20 @@ private struct RecentSearchRow: View {
           .foregroundStyle(DesignTokens.Color.muted)
           .padding(DesignTokens.Spacing.xSmall)
           .background(DesignTokens.Color.surface, in: Circle())
+          .frame(minWidth: DesignTokens.Size.minTouchTarget, minHeight: DesignTokens.Size.minTouchTarget)
+          .contentShape(Rectangle())
       }
       .buttonStyle(.borderless)
-      .accessibilityLabel("\(keyword) 삭제")
       Spacer()
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: onSelect)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(keyword)
+    .accessibilityAddTraits(.isButton)
+    .accessibilityAction(.default, onSelect)
+    .accessibilityAction(named: "삭제", onDelete)
+    .listRowInsets(EdgeInsets(top: DesignTokens.Spacing.xSmall, leading: DesignTokens.Spacing.medium, bottom: DesignTokens.Spacing.xSmall, trailing: DesignTokens.Spacing.medium))
     .listRowSeparator(.hidden)
   }
 }
