@@ -101,7 +101,7 @@ public struct SearchView: View {
     } header: {
       Text("최근 검색")
         .font(DesignTokens.Font.sectionHeader)
-        .foregroundStyle(DesignTokens.Color.ink)
+        .foregroundStyle(DesignTokens.Color.muted)
     }
   }
 }

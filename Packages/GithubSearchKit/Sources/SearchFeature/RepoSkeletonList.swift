@@ -10,7 +10,7 @@ struct RepoSkeletonList: View {
         RepoSkeletonRows(count: Self.rowCount)
       } header: {
         Text("000,000개 저장소")
-          .font(DesignTokens.Font.accessory)
+          .font(DesignTokens.Font.sectionHeader)
       }
     }
     .listStyle(.plain)
