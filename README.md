@@ -35,6 +35,7 @@ open GithubSearch.xcodeproj
 | 9 | 검색 화면 하나: 검색바 아래에 최근 검색어·자동완성·결과 중 하나를 표시. 포커스 중 입력이 있고 자동완성이 있으면 자동완성, 검색하면 화면 이동 없이 결과 갱신(이전 검색의 늦은 응답 무시), 취소하면 마지막 검색 결과로 복귀 | 완료(#25) |
 | 10 | 썸네일 로딩: 표시 크기(36pt × 화면 배율)로 줄여 디코딩해 메모리 캐시에 보관, 같은 이미지 동시 요청은 한 번만 받음, 스크롤로 행이 다시 보이거나 재검색해도 캐시된 썸네일을 자리표시 없이 바로 표시 | 완료(#32, #33) |
 | 11 | 라이트·다크 모드: 색 토큰이 모드에 따라 바뀌고, 본문·보조·주색·강조 글자가 배경 대비 4.5:1(WCAG AA) 이상 | 완료(#36) |
+| 12 | 접근성: 삭제·검색어 지우기·전체삭제 터치 영역 44×44pt 이상, 최근 검색어 행은 VoiceOver에서 요소 하나(기본 동작 선택, 사용자 지정 동작 삭제), 오류·결과 없음·다음 페이지 실패가 나타나면 VoiceOver로 알림 | 완료(#38) |
 
 ## 5. 아키텍처
 
@@ -86,7 +87,7 @@ scripts/verify.sh
 - 테스트 번들: `GithubSearchTests`(앱), `DomainTests`, `DataTests`, `SearchFeatureTests`(패키지)
 - `DomainTests`: 최근 검색어 규칙과 자동완성 제안(`DefaultRecentSearchUseCase`), 메모리 저장소와 고정 시계로 테스트. 저장소 검색 첫 페이지·다음 페이지 이어 붙이기·1,000개 상한·마지막 페이지 뒤 요청 차단(`DefaultSearchReposUseCase`), 가짜 Repository로 테스트
 - `DataTests`: `UserDefaultsRecentSearchRepository` 저장·복원, 깨진 값 처리(임시 `UserDefaults` 도메인). `GitHubRepoSearchRepository` 요청 URL·검색어 인코딩, 응답 변환, 상태 코드별 오류 변환, 연결 문제 `URLError` 변환, 요청 timeout(`URLProtocol` 스텁, 네트워크 없음)
-- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도, 실패 상태가 아닐 때 다시 시도 무시. `SearchResultPresenter`의 다시 시도 연속 탭 1회 요청. `StateMessage`의 상태별 아이콘·제목·안내·다시 시도 여부. `LRUImageCache`의 개수·비용 상한, 가장 오래 안 쓴 것부터 버림, 상한보다 큰 이미지 거부, 같은 키 재삽입, 메모리 경고 시 비움. `ImageLoader`의 같은 URL 동시 요청 1회, 캐시 적중 시 요청 없음, 실패 미캐시와 재요청, 다운샘플링 크기와 비용, 크기별 따로 받기, 해석 실패 오류, 호출 취소 뒤에도 캐시, 가짜 `ImageDataFetching`으로 테스트. `DesignTokens` 색의 라이트(흰 배경)·다크(검정 배경) 대비 4.5:1 이상, 주색 위 흰 글자 대비, 표면색의 모드 전환
+- `SearchFeatureTests`: `SearchPresenter`의 검색·재검색·공백 무시·최근 검색어 선택·삭제·전체삭제 확인·포커스와 입력에 따른 목록 전환·취소 시 마지막 검색어 복원·자동완성 선택·날짜 형식, 가짜 `RecentSearchUseCase`·`SearchReposUseCase`로 테스트. `SearchResultPresenter`의 불러오기·결과 수 문구·결과 없음·요청 제한/연결 문제/일반 오류·취소 무시·다시 시도·저장소 선택·다음 페이지 요청 시점·중복 요청 방지·다음 페이지 실패 시 결과 유지와 재시도·새 검색어로 다시 검색(결과 교체, 늦은 이전 응답 무시), 가짜 `SearchReposUseCase`로 테스트. `RepoWebLoadState`의 불러오기 완료·실패 구분(연결 문제/일반)·취소 무시·실패한 URL로 다시 시도, 실패 상태가 아닐 때 다시 시도 무시. `SearchResultPresenter`의 다시 시도 연속 탭 1회 요청. `StateMessage`의 상태별 아이콘·제목·안내·다시 시도 여부와 VoiceOver 알림 문장. `DesignTokens.Size.minTouchTarget` 44pt 이상. `LRUImageCache`의 개수·비용 상한, 가장 오래 안 쓴 것부터 버림, 상한보다 큰 이미지 거부, 같은 키 재삽입, 메모리 경고 시 비움. `ImageLoader`의 같은 URL 동시 요청 1회, 캐시 적중 시 요청 없음, 실패 미캐시와 재요청, 다운샘플링 크기와 비용, 크기별 따로 받기, 해석 실패 오류, 호출 취소 뒤에도 캐시, 가짜 `ImageDataFetching`으로 테스트. `DesignTokens` 색의 라이트(흰 배경)·다크(검정 배경) 대비 4.5:1 이상, 주색 위 흰 글자 대비, 표면색의 모드 전환
 
 ## 8. AI 활용 개발
 
