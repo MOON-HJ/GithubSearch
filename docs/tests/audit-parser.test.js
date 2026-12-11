@@ -108,3 +108,9 @@ test("원본 주소는 http·https와 상대 경로만 받고, 그 밖은 기본
   assert.equal(resolveSource("/ai/audit.md", "http://127.0.0.1:8765/docs/", fallback), "http://127.0.0.1:8765/ai/audit.md");
   assert.equal(resolveSource("https://example.com/a.md", base, fallback), "https://example.com/a.md");
 });
+
+test("종류를 하나도 고르지 않으면 아무 항목도 남기지 않는다", () => {
+  const entries = parseAudit(sample);
+  assert.equal(filterEntries(entries, { events: [] }).length, 0);
+  assert.equal(filterEntries(entries, {}).length, entries.length);
+});

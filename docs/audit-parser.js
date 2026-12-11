@@ -83,10 +83,10 @@ export function fieldValue(entry, name) {
   return entry.fields.find((field) => field.name === name)?.value ?? "";
 }
 
-export function filterEntries(entries, { query = "", events = [], issue = "", result = "" } = {}) {
+export function filterEntries(entries, { query = "", events, issue = "", result = "" } = {}) {
   const needle = query.trim().toLowerCase();
   return entries.filter((entry) => {
-    if (events.length && !events.includes(entry.event)) return false;
+    if (events && !events.includes(entry.event)) return false;
     if (issue && entry.issue !== issue) return false;
     if (result && fieldValue(entry, "Result").split(/\s/)[0].toLowerCase() !== result.toLowerCase()) return false;
     if (!needle) return true;
