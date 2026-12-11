@@ -3,7 +3,7 @@
 - 근거: `requirements.md`(수용 기준 S1~S10, R1~R6, X1~X4), `questions.md`(Q1~Q5 모두 A안, Q6 B안)
 - 규모: 화면 3개(검색 화면, 검색 결과 화면, WebView), 수용 기준 20개
 - 구조: Clean Architecture. Repository, UseCase, Presenter 계층을 두고 계층 사이는 protocol과 생성자 주입으로 연결함(D1)
-- 화면: 검색 화면(입력, 최근 검색어, 자동완성)과 검색 결과 화면(결과 목록, 다음 페이지)을 나누고 결과는 push로 엶(D5)
+- 화면: 검색 화면 하나(입력, 최근 검색어, 자동완성, 결과 목록·다음 페이지)에서 목록을 전환함(D5, #25)
 - 모듈: 로컬 Swift Package 하나(`Packages/GithubSearchKit`)에 계층·기능별 target 6개를 두고, 앱 타깃은 조립만 함(D6). Domain은 인터페이스(`Domain`)와 UseCase 구현(`DomainImpl`)으로 나눔(D7)
 
 ## 구조도
