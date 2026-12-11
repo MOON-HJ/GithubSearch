@@ -930,3 +930,54 @@
 
 ---
 
+## Gate Result
+**Timestamp**: 2026-12-11T03:28:05Z
+**Issue**: 25
+**Event**: GATE_RESULT
+**Gate**: G6
+**Result**: pass
+**Evidence**: PR #27 CI verify 녹색(head 3f1977d, 테스트 73개), PR 5개 섹션·도식·스크린샷 2장, assignee·feature 라벨 일치, 셀프리뷰 생존 3건 모두 반영과 답글(기각 5건은 리뷰 본문), #25 완료 기준 4개 체크, README 10개 섹션 유지, 크기 상한 초과는 Q7 A안으로 승인, 사람 승인
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-11T03:40:21Z
+**Issue**: 28
+**Event**: DECISION_RECORDED
+**Decision**: Q1 A 요청 timeout 15초(URLRequest.timeoutInterval), Q2 A RepoSearchError.connectivity와 SearchResultFailure.connection 추가, Q3 A 연결 문제 URLError 7개(notConnectedToInternet, networkConnectionLost, timedOut, cannotFindHost, cannotConnectToHost, dnsLookupFailed, dataNotAllowed)
+**Options**: Q1 15·10·30초, Q2 case 하나·두 개·연관값, Q3 7개·2개·전부
+**Rejected**: Q1 B·C, Q2 B·C, Q3 B·C
+**Input Ref**: Q1, Q2, Q3 / HUMAN_INPUT "모두 A안"
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T03:46:09Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: G4 Red
+**Result**: pass
+**Evidence**: requestTimesOutAfter15Seconds(timeoutInterval 60), connectivityFailureBecomesConnectivity 7건(.network 반환), connectivityShowsConnectionFailure(.general 표시)가 의도한 이유로 실패. nextPageConnectivityShowsNextPageFailure는 기존 동작 고정용으로 통과
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T03:46:09Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: G4 Green
+**Result**: pass
+**Evidence**: verify.sh 77개 실행·통과(DataTests 14, DomainTests 19, GithubSearchTests 1, SearchFeatureTests 43), 경고 0
+
+---
+
+## Gate Result
+**Timestamp**: 2026-12-11T03:46:50Z
+**Issue**: 28
+**Event**: GATE_RESULT
+**Gate**: tdd 자체 리뷰
+**Result**: pass
+**Evidence**: 렌즈 2개(correctness+concurrency, test-quality+requirements). 지적 2건은 문서 불일치(README 30·31·84·85행, design.md 129·133·155·157행)로 사실 확인만으로 판정 가능해 refuter 생략하고 반영. 코드·테스트 지적 없음(새 테스트 모두 변형 시 실패)
+
+---
+
